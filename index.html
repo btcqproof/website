@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BTCQ — Bitcoin Quantum Proof</title>
-<meta name="description" content="BTCQ is a new open-source blockchain built on Bitcoin Core, with post-quantum signatures from block 0. In development: no mainnet, no premine, no coins for sale.">
+<meta name="description" content="BTCQ is a new open-source blockchain in development, built on Bitcoin Core and designed for post-quantum signatures from block 0. No mainnet, no premine, no coins for sale.">
 <meta property="og:title" content="BTCQ — Bitcoin Quantum Proof">
-<meta property="og:description" content="Bitcoin's design, with quantum-safe signatures from block 0.">
+<meta property="og:description" content="Bitcoin's design, built for quantum-safe signatures from block 0. In development.">
 <meta property="og:url" content="https://btcquantumproof.com/">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE occasion: a project landing page, calm and precise, honest about its early stage
    IDEA the genesis block itself, printed like a block header: real fields, real hash
@@ -133,8 +131,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 <main id="top">
 <section class="band hero">
   <div class="wrap">
-    <h1>Bitcoin's design, with quantum-safe signatures from block 0</h1>
-    <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with post-quantum signatures standardised by NIST.</p>
+    <h1>Bitcoin's design, built for quantum-safe signatures from block 0</h1>
+    <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It is designed to replace the signatures a quantum computer could break with post-quantum signatures standardised by NIST. That work is in progress and not yet audited.</p>
     <p class="status"><i aria-hidden="true"></i>In development: no mainnet yet, no premine, no coins for sale.</p>
     <div class="ctas">
       <a class="btn solid" href="https://github.com/btcqproof/bitcoin/tree/btcq">Read the code on GitHub</a>
@@ -161,7 +159,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <div>
         <p>Bitcoin protects coins with ECDSA and Schnorr signatures on the secp256k1 curve. Shor's algorithm, run on a large fault-tolerant quantum computer, could work out a private key from its public key.</p>
         <p>Any coin whose public key is already visible on the chain would be exposed: early pay-to-public-key outputs, reused addresses and Taproot outputs. Several million BTC sit in outputs like these.</p>
-        <p>Fixing Bitcoin itself needs a soft fork, new address types and every holder moving their coins in time. BTCQ starts without that legacy: from its first block, coins are meant to be spendable only with post-quantum signatures.</p>
+        <p>Fixing Bitcoin itself needs a soft fork, new address types and every holder moving their coins in time. BTCQ starts without that legacy. The goal is that, from its first block, coins can be spent only with post-quantum signatures.</p>
         <p>Mining and hashing stay on SHA-256. Grover's algorithm only halves its strength, which still leaves 128 bits of security.</p>
       </div>
       <div class="attack" aria-label="How a quantum attack works, and how BTCQ answers it">
@@ -281,6 +279,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <div class="wrap">
     <span>BTCQ — Bitcoin Quantum Proof · btcquantumproof.com</span>
     <span>MIT licensed. Built on Bitcoin Core, © The Bitcoin Core developers. Not affiliated with the Bitcoin Core project.</span>
+    <span>Experimental software, provided as is. Nothing on this site is financial advice. <a href="privacy.html">Privacy and contact</a></span>
   </div>
 </footer>
 
