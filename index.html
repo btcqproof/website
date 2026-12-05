@@ -23,6 +23,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(max-width:600px){html{scroll-padding-top:190px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
@@ -121,6 +122,20 @@ pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;m
 .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);margin-top:30px}
 .faq h3{margin-bottom:8px}
 .faq p{color:var(--soft)}
+.dl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:30px;align-items:start}
+.dlc{border:2px solid var(--rule);border-radius:12px;padding:22px;background:var(--bg)}
+.dlc.live{border-color:var(--green)}
+.dlc h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.badge{display:inline-block;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 9px;border-radius:6px}
+.badge.test{background:#f7931a;color:#1a0f00}
+.badge.off{background:var(--rule);color:var(--ink)}
+.dlc p{color:var(--soft);font-size:15.5px}
+.dlc table{margin-top:14px}
+.dlc td:last-child{text-align:right;white-space:nowrap}
+.dlc .muted{color:var(--soft);font-weight:400}
+.dlc .small{font-size:14px;margin-top:14px}
+.dlc code{font-size:13px;word-break:break-all}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
 .end{background:var(--band);color:var(--bandink)}
 .end .btn{border-color:var(--bandink);color:var(--bandink)}
 .end .btn.solid{background:var(--bandink);color:var(--band)}
@@ -142,7 +157,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <span>BTC<span class="q">Q</span></span>
     </a>
     <nav aria-label="Sections">
-      <a href="#why">Why</a><a href="#how">How</a><a href="#genesis">Genesis</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="https://testnet.btcquantumproof.com">Testnet</a><a href="https://testnet.btcquantumproof.com/#downloads">Download</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq">GitHub</a>
+      <a href="#why">Why</a><a href="#how">How</a><a href="#genesis">Genesis</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="https://testnet.btcquantumproof.com">Testnet</a><a href="#download">Download</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq">GitHub</a>
     </nav>
   </div>
 </header>
@@ -154,16 +169,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <div>
         <span class="pill"><i aria-hidden="true"></i>In development: no mainnet, no premine, no coins for sale</span>
         <h1>Bitcoin's design, built for quantum-safe signatures from block 0</h1>
-        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It is designed to replace the signatures a quantum computer could break with post-quantum signatures standardised by NIST. That work is in progress and not yet audited.</p>
+        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code runs on a public testnet and is not yet audited.</p>
         <div class="ctas">
-          <a class="btn solid" href="https://testnet.btcquantumproof.com/#downloads">Download the testnet wallet</a>
+          <a class="btn solid" href="#download">Download the testnet wallet</a>
           <a class="btn" href="https://github.com/btcqproof/bitcoin/tree/btcq">Read the code on GitHub</a>
           <a class="btn" href="#roadmap">See the roadmap</a>
         </div>
         <ul class="trust">
           <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>Built on Bitcoin Core v32.1</li>
           <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>Open source, MIT license</li>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>Planned: NIST FIPS 204 and 205 signatures</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>ML-DSA-65 signatures (NIST FIPS 204)</li>
         </ul>
       </div>
       <aside class="gcard" aria-label="The BTCQ genesis block">
@@ -182,6 +197,33 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <div role="listitem"><b>210,000</b><span>blocks between halvings</span></div>
   <div role="listitem"><b>0</b><span>coins premined</span></div>
 </div>
+
+<section class="band mistband" id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p style="margin-top:14px">BTCQ Core: the desktop wallet (<code>bitcoin-qt</code>), the node (<code>bitcoind</code>) and the command-line tools, in one download.</p>
+    <div class="dl">
+      <div class="dlc live">
+        <h3>Testnet <span class="badge test">Test coins, no value</span></h3>
+        <p>The public test network, available now. Use it to try post-quantum addresses, get coins from the <a href="https://faucet.btcquantumproof.com">faucet</a> and mine. The network may be restarted.</p>
+        <div class="scroll">
+        <table>
+          <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://testnet.btcquantumproof.com/downloads/btcq-d8c868f-win64-setup.exe">.exe, 37 MB</a></td></tr>
+          <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://testnet.btcquantumproof.com/downloads/btcq-d8c868f-win64.zip">.zip, 39 MB</a></td></tr>
+          <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://testnet.btcquantumproof.com/downloads/btcq-d8c868f-x86_64-linux-gnu.tar.gz">.tar.gz, 40 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Apple Silicon and Intel</span></td><td class="muted">coming soon</td></tr>
+        </table>
+        </div>
+        <p class="small">Start it in testnet mode: the Windows installer adds a "BTCQ Core (testnet)" shortcut; on Linux run <code>bin/bitcoin-qt -testnet4</code>. Build <a href="https://github.com/btcqproof/bitcoin/commit/d8c868f">d8c868f</a>. <a href="https://testnet.btcquantumproof.com/#downloads">Checksums and how to verify them</a>, signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
+      </div>
+      <div class="dlc">
+        <h3>Mainnet <span class="badge off">Not launched</span></h3>
+        <p>There is no BTCQ mainnet yet: no BTCQ coins exist and none are for sale. Mainnet builds will be published here after the external security audit, with the genesis block hash announced in advance.</p>
+        <p class="small">Anything offered as BTCQ mainnet coins or a BTCQ mainnet wallet today is not from this project.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="band" id="why">
   <div class="wrap">
@@ -321,7 +363,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     ["Block time", "10 minutes", "10 minutes"],
     ["Halving", "every 210,000 blocks", "every 210,000 blocks"],
     ["Proof of work", "SHA-256d", "SHA-256d"],
-    ["Signatures", "Post-quantum (Phase 2)", "ECDSA, Schnorr"],
+    ["Signatures", "ML-DSA-65 only (post-quantum)", "ECDSA, Schnorr"],
     ["P2P port", "7333", "8333"],
     ["RPC port", "7332", "8332"],
     ["Message start", "b7 c3 e1 d5", "f9 be b4 d9"],
