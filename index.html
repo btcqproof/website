@@ -213,7 +213,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <h3>Post-quantum signatures</h3>
         <ul>
           <li>A new witness version for quantum-safe outputs</li>
-          <li>ML-DSA (NIST FIPS 204), a lattice-based scheme</li>
+          <li>ML-DSA-65 (NIST FIPS 204, security level 3), a lattice-based scheme</li>
           <li>SLH-DSA (NIST FIPS 205), hash-based, as a conservative option</li>
           <li>ECDSA and Schnorr spending switched off before mainnet</li>
         </ul>
@@ -237,7 +237,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         </ul>
       </div>
     </div>
-    <p class="note"><b>The trade-off:</b> post-quantum signatures are larger. An ML-DSA-44 signature is 2,420 bytes, where a Schnorr signature is 64. Phase 2 tunes block weight and fees for this.</p>
+    <p class="note"><b>The trade-off:</b> post-quantum signatures are larger. An ML-DSA-65 signature is 3,309 bytes, where a Schnorr signature is 64, so a payment takes about 1,450 vbytes instead of about 150. Block weight and fees will be tuned for this before mainnet.</p>
   </div>
 </section>
 
@@ -271,7 +271,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <h2>Roadmap</h2>
     <div class="road">
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Fork setup</h3><p>New genesis block, network identity, address formats and branding, on top of Bitcoin Core v32.1.</p></div>
-      <div><div class="dot"></div><span class="tag">Next</span><h3>Post-quantum signatures</h3><p>New output type with ML-DSA and SLH-DSA, ECDSA spending disabled, block weight tuned, full test coverage.</p></div>
+      <div><div class="dot"></div><span class="tag">In progress</span><h3>Post-quantum signatures</h3><p>Done: ML-DSA-65 outputs in consensus, and a mainnet rule that every output is post-quantum. Next: wallet support, block weight and fees, review.</p></div>
       <div><div class="dot"></div><span class="tag">Later</span><h3>Public testnet</h3><p>Seed nodes, block explorer and wallet. A difficulty algorithm that protects a small new chain from hash-power attacks.</p></div>
       <div><div class="dot"></div><span class="tag">Later</span><h3>Audit and mainnet</h3><p>An external security audit, then a new genesis headline on launch day and the start of mining.</p></div>
     </div>
