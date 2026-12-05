@@ -169,7 +169,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <div>
         <span class="pill"><i aria-hidden="true"></i>In development: no mainnet, no premine, no coins for sale</span>
         <h1>Bitcoin's design, built for quantum-safe signatures from block 0</h1>
-        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code runs on a public testnet and is not yet audited.</p>
+        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code is open source and runs on a public testnet. Review and audits are welcome.</p>
         <div class="ctas">
           <a class="btn solid" href="#download">Download the testnet wallet</a>
           <a class="btn" href="https://github.com/btcqproof/bitcoin/tree/btcq">Read the code on GitHub</a>
@@ -218,7 +218,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       </div>
       <div class="dlc">
         <h3>Mainnet <span class="badge off">Not launched</span></h3>
-        <p>There is no BTCQ mainnet yet: no BTCQ coins exist and none are for sale. Mainnet builds will be published here after the external security audit, with the genesis block hash announced in advance.</p>
+        <p>There is no BTCQ mainnet yet: no BTCQ coins exist and none are for sale. Mainnet builds will be published here at launch, with the date and the genesis block hash announced in advance.</p>
         <p class="small">Anything offered as BTCQ mainnet coins or a BTCQ mainnet wallet today is not from this project.</p>
       </div>
     </div>
@@ -314,9 +314,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <h2>Roadmap</h2>
     <div class="road">
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Fork setup</h3><p>New genesis block, network identity, address formats and branding, on top of Bitcoin Core v32.1.</p></div>
-      <div><div class="dot"></div><span class="tag">In progress</span><h3>Post-quantum signatures</h3><p>Done: ML-DSA-65 outputs in consensus, a rule that every output is post-quantum (mainnet and test networks), a wallet and desktop app that create and spend only post-quantum addresses, a 16M block weight limit for the larger signatures, and merged mining with Bitcoin, so Bitcoin pools can secure BTCQ at no extra hash cost. Next: a signature cache, review.</p></div>
+      <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Post-quantum signatures</h3><p>Done: ML-DSA-65 outputs in consensus, a rule that every output is post-quantum (mainnet and test networks), a wallet and desktop app that create and spend only post-quantum addresses, a 16M block weight limit for the larger signatures, and merged mining with Bitcoin, so Bitcoin pools can secure BTCQ at no extra hash cost. Valid signatures are cached, as in Bitcoin.</p></div>
       <div><div class="dot"></div><span class="tag">Started, December 2026</span><h3>Public testnet</h3><p>Live: a seed node, a <a href="https://explorer.btcquantumproof.com">block explorer</a>, a <a href="https://faucet.btcquantumproof.com">faucet</a> and a <a href="https://pool.btcquantumproof.com">mining pool</a>. Difficulty adjusts at every block, and nodes refuse deep reorganizations. <a href="https://testnet.btcquantumproof.com">Join the testnet</a>.</p></div>
-      <div><div class="dot"></div><span class="tag">Later</span><h3>Audit and mainnet</h3><p>An external security audit, then a new genesis headline on launch day and the start of mining.</p></div>
+      <div><div class="dot"></div><span class="tag">Next</span><h3>Mainnet</h3><p>A new genesis headline on launch day and the start of mining, announced in advance. Review and audits by anyone are welcome at every stage.</p></div>
     </div>
   </div>
 </section>
@@ -328,7 +328,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <div><h3>Is BTCQ part of Bitcoin?</h3><p>No. It is an independent chain built from Bitcoin Core's open-source code under the MIT license. It is not affiliated with the Bitcoin Core project.</p></div>
       <div><h3>Do Bitcoin holders get BTCQ?</h3><p>No. BTCQ has its own genesis block, with no snapshot of Bitcoin balances and no airdrop. Coins are created only by mining.</p></div>
       <div><h3>Can I buy BTCQ?</h3><p>No. No coins exist yet and none are for sale. Anyone offering to sell you BTCQ today is not this project.</p></div>
-      <div><h3>When does mainnet launch?</h3><p>After post-quantum signatures are in, a public testnet has run, and an external audit is complete. There is no date yet.</p></div>
+      <div><h3>When does mainnet launch?</h3><p>Once the public testnet has run long enough to show the code is stable. The date and the genesis block hash will be announced in advance. There is no date yet.</p></div>
       <div><h3>Why not just upgrade Bitcoin?</h3><p>Bitcoin will likely add post-quantum outputs one day, and that work matters. Coins with exposed keys will still have to move in time. BTCQ tests the other path: a chain that never had vulnerable keys.</p></div>
       <div><h3>How can I help?</h3><p>Read the code, run it, and open issues or pull requests on GitHub. Review of the cryptography and consensus changes is the most valuable help.</p></div>
     </div>
