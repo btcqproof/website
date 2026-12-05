@@ -39,7 +39,8 @@ code{overflow-wrap:anywhere}
 .nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding:12px max(5vw,16px)}
 .nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font:700 20px "Space Grotesk",sans-serif;text-decoration:none;margin-right:auto}
-.logo svg{width:30px;height:30px}
+.logo svg{width:34px;height:34px}
+.logo .q{color:var(--green)}
 .nav nav{display:flex;gap:18px;flex-wrap:wrap}
 .nav nav a{text-decoration:none;color:var(--soft);font-size:15px;padding:8px 0}
 .nav nav a:hover{color:var(--ink)}
@@ -120,8 +121,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 <header class="nav">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="BTCQ home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#00a862"/><circle cx="15" cy="15" r="7.5" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 19l6 6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
-      BTCQ
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#00a862" stroke-width="6"/><path d="M46.5 46.5L58 58" stroke="#00a862" stroke-width="7.5" stroke-linecap="round"/><g fill="none" stroke="#f7931a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17v26M22 17h9a6.5 6.5 0 0 1 0 13h-9M22 30h10.5a6.5 6.5 0 0 1 0 13H22"/><path d="M25.5 12v5M31 12v5M25.5 43v5M31 43v5"/></g></svg>
+      <span>BTC<span class="q">Q</span></span>
     </a>
     <nav aria-label="Sections">
       <a href="#why">Why</a><a href="#how">How</a><a href="#genesis">Genesis</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq">GitHub</a>
