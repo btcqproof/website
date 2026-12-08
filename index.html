@@ -196,7 +196,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         </ul>
       </div>
       <aside class="gcard" aria-label="The BTCQ genesis block">
-        <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Genesis, mined 5 Dec 2026</span></div>
+        <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Mainnet genesis, dated launch time</span></div>
         <dl id="gkv"></dl>
         <div class="gf"><a href="#genesis">Read its headline</a><button class="copy2" id="copyhash" type="button">Copy hash</button></div>
       </aside>
@@ -232,8 +232,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <p class="small">These builds start on the testnet by themselves, and have a Start mining button on the Overview page. On macOS the app is not notarized by Apple yet: the first time, click Done on the warning, then System Settings, Privacy &amp; Security, Open Anyway. Command-line builds for macOS are on the testnet page. Build <a href="https://github.com/btcqproof/bitcoin/commit/74b19e2">74b19e2</a>. <a href="https://testnet.btcquantumproof.com/#downloads">Checksums and how to verify them</a>, signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
       </div>
       <div class="dlc">
-        <h3>Mainnet <span class="badge off">Not launched</span></h3>
-        <p>There is no BTCQ mainnet yet: no BTCQ coins exist and none are for sale. Mainnet builds will be published here at launch, with the date and the genesis block hash announced in advance.</p>
+        <h3>Mainnet <span class="badge off">Launches Sun 20 Dec 2026, 16:00 UTC</span></h3>
+        <p>Mining opens on <b>Sunday 20 December 2026 at 16:00 UTC</b>. The genesis block is dated at that moment, so no block can be mined more than two hours earlier. Mainnet builds will be published here before launch. No BTCQ coins exist yet and none are for sale.</p>
         <p class="small">Anything offered as BTCQ mainnet coins or a BTCQ mainnet wallet today is not from this project.</p>
       </div>
     </div>
@@ -313,11 +313,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band mistband" id="genesis">
   <div class="wrap">
-    <h2>The genesis block, mined on 5 December 2026</h2>
-    <p style="margin-top:16px">Like Bitcoin's genesis, BTCQ's carries a headline from the day it was mined. This one is about the market falling on fears of quantum attacks.</p>
+    <h2>The mainnet genesis block</h2>
+    <p style="margin-top:16px">Like Bitcoin's genesis, BTCQ's carries a news headline: the title of The Block's report of 8 December 2026 on the weakness AI labs found in elliptic-curve cryptography. It is dated at the launch time, 20 December 2026 16:00 UTC, because the difficulty schedule starts from it.</p>
     <div class="block">
       <div class="head"><b>Block 0 coinbase message</b></div>
-      <div class="msg">Crypto Times 05/Dec/2026 BTC Plunges 17% to $43K as Quantum Panic, $3.79B Liquidations Hit</div>
+      <div class="msg">08/Dec/2026 Anthropic, OpenAI discover 'serious' weakness in elliptic-curve cryptography</div>
     </div>
     <p style="margin-top:18px">Anyone can rebuild it. The script also checks itself against Bitcoin's original genesis block:</p>
     <pre><code>python3 contrib/btcq/mine_genesis.py --selftest</code></pre>
@@ -331,7 +331,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Fork setup</h3><p>New genesis block, network identity, address formats and branding, on top of Bitcoin Core v32.1.</p></div>
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Post-quantum signatures</h3><p>Done: ML-DSA-65 outputs in consensus, a rule that every output is post-quantum (mainnet and test networks), a wallet and desktop app that create and spend only post-quantum addresses, a 16M block weight limit for the larger signatures, and merged mining with Bitcoin, so Bitcoin pools can secure BTCQ at no extra hash cost. Valid signatures are cached, as in Bitcoin.</p></div>
       <div class="done"><div class="dot"></div><span class="tag">Done, live since 5 December 2026</span><h3>Public testnet</h3><p>Live: a seed node, a <a href="https://explorer.btcquantumproof.com">block explorer</a>, a <a href="https://faucet.btcquantumproof.com">faucet</a> and a <a href="https://pool.btcquantumproof.com">mining pool</a>. Difficulty adjusts at every block, and nodes refuse deep reorganizations. <a href="https://testnet.btcquantumproof.com">Join the testnet</a>.</p></div>
-      <div><div class="dot"></div><span class="tag">Next</span><h3>Mainnet</h3><p>A new genesis headline on launch day and the start of mining, announced in advance. Review and audits by anyone are welcome at every stage.</p></div>
+      <div><div class="dot"></div><span class="tag">Sunday 20 December 2026, 16:00 UTC</span><h3>Mainnet</h3><p>Mining opens at a fixed time, with the genesis block hash published in advance. Difficulty starts at about 100 TH/s rather than the minimum, so the first miners cannot take thousands of blocks while it catches up. Review and audits by anyone are welcome at every stage.</p></div>
     </div>
   </div>
 </section>
@@ -343,7 +343,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <div><h3>Is BTCQ part of Bitcoin?</h3><p>No. It is an independent chain built from Bitcoin Core's open-source code under the MIT license. It is not affiliated with the Bitcoin Core project.</p></div>
       <div><h3>Do Bitcoin holders get BTCQ?</h3><p>No. BTCQ has its own genesis block, with no snapshot of Bitcoin balances and no airdrop. Coins are created only by mining.</p></div>
       <div><h3>Can I buy BTCQ?</h3><p>No. No coins exist yet and none are for sale. Anyone offering to sell you BTCQ today is not this project.</p></div>
-      <div><h3>When does mainnet launch?</h3><p>Once the public testnet has run long enough to show the code is stable. The date and the genesis block hash will be announced in advance. There is no date yet.</p></div>
+      <div><h3>When does mainnet launch?</h3><p>Sunday 20 December 2026, 16:00 UTC. The genesis block hash is <code>0000000082cc…d68a2b</code> (full hash above). Mainnet wallets will be published here before launch.</p></div>
       <div><h3>Why not just upgrade Bitcoin?</h3><p>Bitcoin will likely add post-quantum outputs one day, and that work matters. Coins with exposed keys will still have to move in time. BTCQ tests the other path: a chain that never had vulnerable keys.</p></div>
       <div><h3>How can I help?</h3><p>Read the code, run it, and open issues or pull requests on GitHub. Review of the cryptography and consensus changes is the most valuable help.</p></div>
     </div>
@@ -392,14 +392,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   document.getElementById("ptable").innerHTML = params.map(r =>
     "<tr>" + r.map((c, i) => `<td data-l="${head[i]}">${c}</td>`).join("") + "</tr>").join("");
 
-  const HASH = "00000000399194fc6cbdf60ecb909cb7c20f4757380a876db33974910cd6fb82";
+  const HASH = "0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b";
   const gen = [
     ["Height", "0", ""],
     ["Hash", HASH, "hash"],
     ["Previous", "none, first block", ""],
-    ["Merkle root", "05e9c14c5f07…aeeb1798", ""],
-    ["Time", "2026-12-05 00:00 UTC", ""],
-    ["Nonce", "327,452,573", ""],
+    ["Merkle root", "984491d658f4…6909a143", ""],
+    ["Time", "2026-12-20 16:00:01 UTC (launch)", ""],
+    ["Nonce", "3,752,311,477", ""],
     ["Difficulty bits", "0x1d00ffff", ""],
     ["Reward", "50 BTCQ to OP_RETURN, unspendable", ""]
   ];
