@@ -304,6 +304,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       </div>
       <p class="small">It starts on mainnet; start it with <code>--testnet</code> (or the Testnet shortcut on Windows) for the testnet. Write down your seed: it is the only backup. Windows may warn that the app is unknown: choose More info, then Run anyway. On macOS the app is not notarized by Apple yet: the first time, right-click it and choose Open. Checksums and the signature are on the <a href="https://github.com/btcqproof/electrum/releases/tag/btcq-1.0.0">GitHub release</a>, signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>. Source: <a href="https://github.com/btcqproof/electrum">btcqproof/electrum</a>, server: <a href="https://github.com/btcqproof/electrumx">btcqproof/electrumx</a>.</p>
     </div>
+    <div class="dlc live" id="webwallet" style="margin-top:clamp(20px,3vw,40px)">
+      <h3>Web wallet <span class="badge test">In your browser, new</span></h3>
+      <p>Nothing to install: open <a href="wallet/"><b>btcquantumproof.com/wallet</b></a>. Keys are made and used only in your browser (ML-DSA-65 compiled to WebAssembly from the same code as BTCQ Core); the seed is stored encrypted with your password and never sent anywhere. It uses the same 12-word seeds as Electrum-BTCQ, so you can open the same wallet in either. Good for small amounts; for savings, use BTCQ Core or Electrum-BTCQ. The testnet version is at <a href="wallet/?net=testnet">wallet/?net=testnet</a>. Source: <a href="https://github.com/btcqproof/website/tree/main/wallet">wallet/</a>.</p>
+      <p><a class="btn" href="wallet/">Open the web wallet</a></p>
+    </div>
   </div>
 </section>
 

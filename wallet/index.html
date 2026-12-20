@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss://electrum.btcquantumproof.com:50004 wss://electrum.btcquantumproof.com:51004; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>BTCQ Web Wallet</title>
+<meta name="description" content="A post-quantum BTCQ wallet in your browser: ML-DSA-65 keys that never leave your device, compatible with Electrum-BTCQ seeds.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="qrcode.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">
+    <img src="../favicon.svg" alt="" width="30" height="30">
+    <span>BTCQ <b>Web Wallet</b></span>
+  </a>
+  <span id="net" class="badge"></span>
+  <span id="conn" class="conn" title="Server connection"><i></i><span>offline</span></span>
+</header>
+
+<div class="notice">
+  Only use this wallet at <b>btcquantumproof.com/wallet/</b>. Your seed and keys stay in this browser; nobody else can see or restore them.
+  For larger amounts, use <a href="../#electrum">Electrum-BTCQ</a> or <a href="../#download">BTCQ Core</a>.
+</div>
+
+<main id="app">
+  <section id="v-loading" class="card view"><p class="muted">Loading…</p></section>
+
+  <!-- start -->
+  <section id="v-start" class="card view" hidden>
+    <h1>Post-quantum BTCQ, in your browser</h1>
+    <p class="muted">A light wallet with ML-DSA-65 keys. It uses the same 12-word seeds as Electrum-BTCQ, so you can move between the two at any time.</p>
+    <div class="row">
+      <button id="b-create" class="primary">Create a new wallet</button>
+      <button id="b-restore">Restore from a seed</button>
+    </div>
+  </section>
+
+  <!-- create: show seed -->
+  <section id="v-seed" class="card view" hidden>
+    <h2>Your seed</h2>
+    <p>Write these 12 words on paper, in order, and keep them offline. They are the only backup of your coins: anyone who has them can spend your coins.</p>
+    <ol id="seedwords" class="seed"></ol>
+    <label class="check"><input type="checkbox" id="c-written"> I have written down the 12 words</label>
+    <div class="row"><button id="b-seed-next" class="primary" disabled>Continue</button><button class="b-cancel">Cancel</button></div>
+  </section>
+
+  <!-- create: confirm seed -->
+  <section id="v-confirm" class="card view" hidden>
+    <h2>Check your seed</h2>
+    <p class="muted">Type the words asked below.</p>
+    <div id="confirmfields" class="fields"></div>
+    <p id="confirm-err" class="err" hidden></p>
+    <div class="row"><button id="b-confirm" class="primary">Continue</button><button id="b-confirm-back">Back</button></div>
+  </section>
+
+  <!-- restore -->
+  <section id="v-restore" class="card view" hidden>
+    <h2>Restore from a seed</h2>
+    <p class="muted">Enter an Electrum-BTCQ seed (12 words). Seeds from BTCQ Core wallets cannot be used here.</p>
+    <textarea id="i-seed" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="word1 word2 word3 …"></textarea>
+    <details><summary>Seed extension (optional)</summary>
+      <p class="muted small">Only if you added custom words to your seed in Electrum-BTCQ.</p>
+      <input id="i-pass" type="text" autocomplete="off" spellcheck="false">
+    </details>
+    <p id="restore-err" class="err" hidden></p>
+    <div class="row"><button id="b-restore-next" class="primary">Continue</button><button class="b-cancel">Cancel</button></div>
+  </section>
+
+  <!-- password -->
+  <section id="v-password" class="card view" hidden>
+    <h2>Choose a password</h2>
+    <p class="muted">It encrypts the seed in this browser. You need it to open the wallet and to send. If you forget it, restore from your 12 words.</p>
+    <div class="fields">
+      <label>Password <input id="i-pw1" type="password" autocomplete="new-password"></label>
+      <label>Repeat <input id="i-pw2" type="password" autocomplete="new-password"></label>
+    </div>
+    <p id="pw-err" class="err" hidden></p>
+    <div class="row"><button id="b-pw" class="primary">Create wallet</button><button class="b-cancel">Cancel</button></div>
+  </section>
+
+  <!-- unlock -->
+  <section id="v-unlock" class="card view" hidden>
+    <h2>Open your wallet</h2>
+    <div class="fields"><label>Password <input id="i-unlock" type="password" autocomplete="current-password"></label></div>
+    <p id="unlock-err" class="err" hidden></p>
+    <div class="row"><button id="b-unlock" class="primary">Open</button></div>
+    <p class="small muted">Forgot the password? <a href="#" id="a-forget">Remove this wallet from the browser</a> and restore it from your 12 words.</p>
+  </section>
+
+  <!-- wallet -->
+  <section id="v-wallet" class="view" hidden>
+    <div class="card balance">
+      <div>
+        <div class="muted small">Balance</div>
+        <div class="amount"><span id="bal">–</span> <span class="unit">BTCQ</span></div>
+        <div id="bal-unconf" class="small muted"></div>
+      </div>
+      <div class="right small muted"><div>Block <span id="height">–</span></div><div id="syncstate"></div></div>
+    </div>
+
+    <nav class="tabs">
+      <button data-tab="receive" class="on">Receive</button>
+      <button data-tab="send">Send</button>
+      <button data-tab="history">History</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+
+    <div id="t-receive" class="card tab">
+      <p class="muted small">Your address (a new one appears after it receives coins):</p>
+      <div class="recv">
+        <div id="qr" class="qr"></div>
+        <div class="addrbox">
+          <code id="addr" class="addr"></code>
+          <div class="row"><button id="b-copy">Copy address</button><a id="a-addr" target="_blank" rel="noopener">View on explorer</a></div>
+          <p class="small muted">Post-quantum address (P2MLDSA). Coins sent here are protected by an ML-DSA-65 key.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="t-send" class="card tab" hidden>
+      <div class="fields">
+        <label>Pay to <input id="i-to" type="text" autocomplete="off" spellcheck="false" placeholder="btcq1z…"></label>
+        <label>Amount <span class="amtrow"><input id="i-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="unit">BTCQ</span><button id="b-max" type="button">Max</button></span></label>
+        <label>Fee rate <span class="amtrow"><input id="i-fee" type="number" min="1" step="1" value="2"><span class="unit">sat/vB</span></span></label>
+      </div>
+      <p class="small muted">Post-quantum signatures are large: a payment with one input is about 1,455 vbytes. You see the exact fee before sending.</p>
+      <p id="send-err" class="err" hidden></p>
+      <div class="row"><button id="b-review" class="primary">Review</button></div>
+      <div id="review" class="review" hidden>
+        <table>
+          <tr><td>To</td><td><code id="r-to"></code></td></tr>
+          <tr><td>Amount</td><td><b id="r-amt"></b> BTCQ</td></tr>
+          <tr><td>Fee</td><td><span id="r-fee"></span> BTCQ <span class="muted small" id="r-size"></span></td></tr>
+          <tr><td>Total</td><td><b id="r-total"></b> BTCQ</td></tr>
+        </table>
+        <div class="fields"><label>Password <input id="i-sendpw" type="password" autocomplete="current-password"></label></div>
+        <div class="row"><button id="b-send" class="primary">Sign and send</button><button id="b-send-cancel">Cancel</button></div>
+      </div>
+      <p id="send-ok" class="ok" hidden></p>
+    </div>
+
+    <div id="t-history" class="card tab" hidden>
+      <table class="hist"><tbody id="hist"></tbody></table>
+      <p id="hist-empty" class="muted">No transactions yet.</p>
+    </div>
+
+    <div id="t-settings" class="card tab" hidden>
+      <h3>Seed</h3>
+      <p class="muted small">Show your 12 words (needs your password). Never type them into another website.</p>
+      <div class="row"><input id="i-showpw" type="password" placeholder="Password" autocomplete="current-password"><button id="b-showseed">Show seed</button></div>
+      <ol id="showseed" class="seed" hidden></ol>
+      <h3>Server</h3>
+      <p class="small muted"><code id="server"></code>. It learns your addresses and balances, never your keys.</p>
+      <h3>This browser</h3>
+      <div class="row"><button id="b-lock">Lock now</button><button id="b-forget" class="danger">Remove wallet from this browser</button></div>
+      <p class="small muted">The wallet locks itself after 15 minutes without activity. Removing it deletes the encrypted seed from this browser; you can restore it with your 12 words.</p>
+      <h3>About</h3>
+      <p class="small muted">BTCQ Web Wallet 1.0. Open source (MIT): <a href="https://github.com/btcqproof/website/tree/main/wallet" target="_blank" rel="noopener">source code</a>. ML-DSA-65 runs as WebAssembly built from the same PQClean code as BTCQ Core. Review and audits are welcome.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot small muted"><a href="../">btcquantumproof.com</a> · <a href="../#electrum">Electrum-BTCQ</a> · <a href="https://mainnet.btcquantumproof.com" id="a-explorer">Explorer</a></footer>
+</body>
+</html>
