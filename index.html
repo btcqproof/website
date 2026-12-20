@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BTCQ — Bitcoin Quantum Proof</title>
-<meta name="description" content="BTCQ is a new open-source blockchain in development, built on Bitcoin Core and designed for post-quantum signatures from block 0. No mainnet, no premine, no coins for sale.">
+<meta name="description" content="BTCQ is a new open-source blockchain built on Bitcoin Core with post-quantum signatures from block 0. Mainnet live since 20 December 2026, no premine.">
 <meta property="og:title" content="BTCQ — Bitcoin Quantum Proof">
-<meta property="og:description" content="Bitcoin's rules with post-quantum ML-DSA signatures from block 0. No premine. Public testnet live: download the wallet and mine with one click.">
+<meta property="og:description" content="Bitcoin's rules with post-quantum ML-DSA signatures from block 0. No premine. Mainnet live since 20 December 2026: download the wallet and mine with any SHA-256 miner.">
 <meta property="og:url" content="https://btcquantumproof.com/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://btcquantumproof.com/og.png">
@@ -17,7 +17,7 @@
 <meta name="twitter:site" content="@btcqproof">
 <meta name="twitter:image" content="https://btcquantumproof.com/og.png">
 <meta name="twitter:title" content="BTCQ — Bitcoin Quantum Proof">
-<meta name="twitter:description" content="Bitcoin's rules with post-quantum ML-DSA signatures from block 0. No premine. Public testnet live: download the wallet and mine with one click.">
+<meta name="twitter:description" content="Bitcoin's rules with post-quantum ML-DSA signatures from block 0. No premine. Mainnet live since 20 December 2026: download the wallet and mine with any SHA-256 miner.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -180,11 +180,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <div class="band hero">
     <div class="wrap herogrid">
       <div>
-        <span class="pill"><i aria-hidden="true"></i>Mainnet launches Sun 20 Dec 2026, 16:00 UTC · no premine, no coins for sale</span>
+        <span class="pill"><i aria-hidden="true"></i>Mainnet live since Sun 20 Dec 2026, 16:00 UTC · no premine</span>
         <h1>Bitcoin's design, built for quantum-safe signatures from block 0</h1>
-        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code is open source and runs on a public testnet. Review and audits are welcome.</p>
+        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code is open source; mainnet is live and a public testnet runs alongside it. Review and audits are welcome.</p>
         <div class="ctas">
-          <a class="btn solid" href="#download">Download the testnet wallet</a>
+          <a class="btn solid" href="#download">Download the wallet</a>
           <a class="btn" href="https://github.com/btcqproof/bitcoin/tree/btcq">Read the code on GitHub</a>
           <a class="btn xbtn" href="https://x.com/btcqproof" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @btcqproof on X</a>
       <a class="btn btbtn" href="https://bitcointalk.org/index.php?topic=5601888.0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg> Bitcointalk</a>
@@ -218,8 +218,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <p style="margin-top:14px">BTCQ Core: the desktop wallet (<code>bitcoin-qt</code>), the node (<code>bitcoind</code>) and the command-line tools, in one download.</p>
     <div class="dl">
       <div class="dlc live">
-        <h3>Testnet <span class="badge test">Live now</span></h3>
-        <p>The public test network, available now. Use it to try post-quantum addresses, get coins from the <a href="https://faucet.btcquantumproof.com">faucet</a> and mine. The network may be restarted.</p>
+        <h3>Mainnet <span class="badge test">Live since 20 Dec 2026</span></h3>
+        <p>The BTCQ network. Mining opened on Sunday 20 December 2026 at 16:00 UTC, with no premine. These builds start on mainnet by themselves and find peers through <code>seed.btcquantumproof.com</code>.</p>
+        <div class="scroll">
+        <table>
+          <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-win64-setup.exe">.exe, 39 MB</a></td></tr>
+          <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-win64.zip">.zip, 41 MB</a></td></tr>
+          <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-x86_64-linux-gnu.tar.gz">.tar.gz, 42 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-arm64-macos-app.zip">.app, 17 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-x86_64-macos-app.zip">.app, 18 MB</a></td></tr>
+        </table>
+        </div>
+        <p class="small">The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, NiceHash) at the <a href="https://pool.btcquantumproof.com">mainnet pool</a>, <code>stratum+tcp://pool.btcquantumproof.com:3333</code> (port 4334 for rented hashrate), with your <code>btcq1z…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261220">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/5f54069">5f54069</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
+      </div>
+      <div class="dlc live">
+        <h3>Testnet <span class="badge off">For practice</span></h3>
+        <p>The public test network. Use it to try post-quantum addresses, get coins from the <a href="https://faucet.btcquantumproof.com">faucet</a> and mine. The network may be restarted.</p>
         <div class="scroll">
         <table>
           <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-win64-setup.exe">.exe, 39 MB</a></td></tr>
@@ -229,12 +243,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
           <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-x86_64-macos-app.zip">.app, 18 MB</a></td></tr>
         </table>
         </div>
-        <p class="small">These builds start on the testnet by themselves. The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, or <code>cpuminer</code>) at the <a href="https://pool.btcquantumproof.com">testnet pool</a> with your <code>tbtcq1…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/testnet-20261213">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/b85bae6">b85bae6</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
-      </div>
-      <div class="dlc">
-        <h3>Mainnet <span class="badge off">Launches Sun 20 Dec 2026, 16:00 UTC</span></h3>
-        <p>Mining opens on <b>Sunday 20 December 2026 at 16:00 UTC</b>. The genesis block is dated at that moment, and nodes accept no block before it, so nobody can start early. Mainnet builds will be published here before launch. No BTCQ coins exist yet and none are for sale.</p>
-        <p class="small">Anything offered as BTCQ mainnet coins or a BTCQ mainnet wallet today is not from this project.</p>
+        <p class="small">These testnet builds start on the testnet by themselves (the mainnet builds above run it too, started with <code>-testnet4</code>). The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, or <code>cpuminer</code>) at the <a href="https://pool.btcquantumproof.com/testnet/">testnet pool</a> (ports 13333 and 14334) with your <code>tbtcq1…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/testnet-20261213">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/b85bae6">b85bae6</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
       </div>
     </div>
   </div>
@@ -330,8 +339,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <div class="road">
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Fork setup</h3><p>New genesis block, network identity, address formats and branding, on top of Bitcoin Core v32.1.</p></div>
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Post-quantum signatures</h3><p>Done: ML-DSA-65 outputs in consensus, a rule that every output is post-quantum (mainnet and test networks), a wallet and desktop app that create and spend only post-quantum addresses, a 16M block weight limit for the larger signatures, and merged mining with Bitcoin, so Bitcoin pools can secure BTCQ at no extra hash cost. Valid signatures are cached, as in Bitcoin.</p></div>
-      <div class="done"><div class="dot"></div><span class="tag">Done, live since 5 December 2026</span><h3>Public testnet</h3><p>Live: a seed node, a <a href="https://explorer.btcquantumproof.com">block explorer</a>, a <a href="https://faucet.btcquantumproof.com">faucet</a> and a <a href="https://pool.btcquantumproof.com">mining pool</a>. Difficulty adjusts at every block, and nodes refuse deep reorganizations. <a href="https://testnet.btcquantumproof.com">Join the testnet</a>.</p></div>
-      <div><div class="dot"></div><span class="tag">Sunday 20 December 2026, 16:00 UTC</span><h3>Mainnet</h3><p>Mining opens at a fixed time, with the genesis block hash published in advance. Difficulty starts at about 10 TH/s rather than the minimum, so the first miners cannot take thousands of blocks while it catches up. Review and audits by anyone are welcome at every stage.</p></div>
+      <div class="done"><div class="dot"></div><span class="tag">Done, live since 5 December 2026</span><h3>Public testnet</h3><p>Live: a seed node, a <a href="https://explorer.btcquantumproof.com">block explorer</a>, a <a href="https://faucet.btcquantumproof.com">faucet</a> and a <a href="https://pool.btcquantumproof.com/testnet/">mining pool</a>. Difficulty adjusts at every block, and nodes refuse deep reorganizations. <a href="https://testnet.btcquantumproof.com">Join the testnet</a>.</p></div>
+      <div class="done"><div class="dot"></div><span class="tag">Done, live since 20 December 2026, 16:00 UTC</span><h3>Mainnet</h3><p>Mining opened at a fixed time, with the genesis block hash published in advance. Difficulty starts at about 10 TH/s rather than the minimum, so the first miners cannot take thousands of blocks while it catches up. Review and audits by anyone are welcome at every stage.</p></div>
     </div>
   </div>
 </section>
@@ -342,8 +351,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <div class="faq">
       <div><h3>Is BTCQ part of Bitcoin?</h3><p>No. It is an independent chain built from Bitcoin Core's open-source code under the MIT license. It is not affiliated with the Bitcoin Core project.</p></div>
       <div><h3>Do Bitcoin holders get BTCQ?</h3><p>No. BTCQ has its own genesis block, with no snapshot of Bitcoin balances and no airdrop. Coins are created only by mining.</p></div>
-      <div><h3>Can I buy BTCQ?</h3><p>No. No coins exist yet and none are for sale. Anyone offering to sell you BTCQ today is not this project.</p></div>
-      <div><h3>When does mainnet launch?</h3><p>Sunday 20 December 2026, 16:00 UTC. The genesis block hash is <code>0000000082cc…d68a2b</code> (full hash above). Mainnet wallets will be published here before launch.</p></div>
+      <div><h3>Can I buy BTCQ?</h3><p>The project sells nothing: there was no premine and no sale, and coins are created only by mining. Anyone offering coins in the project's name is not this project.</p></div>
+      <div><h3>Is mainnet live?</h3><p>Yes, since Sunday 20 December 2026, 16:00 UTC. The genesis block hash is <code>0000000082cc…d68a2b</code> (full hash above). <a href="#download">Download the wallet</a> and mine with any SHA-256 miner.</p></div>
       <div><h3>Why not just upgrade Bitcoin?</h3><p>Bitcoin will likely add post-quantum outputs one day, and that work matters. Coins with exposed keys will still have to move in time. BTCQ tests the other path: a chain that never had vulnerable keys.</p></div>
       <div><h3>How can I help?</h3><p>Read the code, run it, and open issues or pull requests on GitHub. Review of the cryptography and consensus changes is the most valuable help.</p></div>
     </div>
