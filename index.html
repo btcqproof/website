@@ -92,6 +92,24 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
 .fig{position:relative;height:clamp(300px,36vw,440px);max-width:1240px;margin:0 auto}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pill i.live{background:#19c779;box-shadow:0 0 0 0 rgba(25,199,121,.6);animation:livepulse 2s infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(25,199,121,.55)}70%{box-shadow:0 0 0 9px rgba(25,199,121,0)}100%{box-shadow:0 0 0 0 rgba(25,199,121,0)}}
+@media (prefers-reduced-motion:reduce){.pill i.live{animation:none}}
+.mn-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:22px}
+.mn-stats div{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.mn-stats b{display:block;font:700 clamp(22px,2.4vw,28px)/1.15 "Space Grotesk",sans-serif;white-space:nowrap}
+.mn-stats span{color:var(--soft);font-size:14px}
+.mn-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:22px}
+.mn-step{border:2px solid var(--rule);border-radius:12px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.mn-step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:15px}
+.mn-step h3{margin:0}
+.mn-step p{color:var(--soft);font-size:15.5px;margin:0}
+.mn-step code{font-size:12.5px;word-break:normal;overflow-wrap:anywhere}
+.mn-step .strat code{white-space:nowrap}
+@media (max-width:420px){.mn-step .strat code{white-space:normal}}
+.mn-step .btn{align-self:flex-start;margin-top:auto}
+.mn-note{color:var(--soft);font-size:14px;margin-top:14px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));border-bottom:1px solid var(--rule)}
 .figs div{padding:22px max(2vw,12px);border-right:1px solid var(--rule)}
 .figs div:last-child{border-right:0}
@@ -170,7 +188,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <span>BTC<span class="q">Q</span></span>
     </a>
     <nav aria-label="Sections">
-      <a href="#why">Why</a><a href="#how">How</a><a href="#genesis">Genesis</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="https://mainnet.btcquantumproof.com">Explorer</a><a href="https://testnet.btcquantumproof.com">Testnet</a><a href="#download">Download</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq">GitHub</a><a class="si" href="https://x.com/btcqproof" target="_blank" rel="noopener" aria-label="BTCQ on X" title="X"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="si si-dc" href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener" aria-label="BTCQ on Discord" title="Discord"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a><a class="si si-bt" href="https://bitcointalk.org/index.php?topic=5601888.0" target="_blank" rel="noopener" aria-label="BTCQ on Bitcointalk" title="Bitcointalk"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></a>
+      <a href="#why">Why</a><a href="#how">How</a><a href="#genesis">Genesis</a><a href="#roadmap">Roadmap</a><a href="#mainnet">Mainnet</a><a href="#faq">FAQ</a><a href="https://testnet.btcquantumproof.com">Testnet</a><a href="#download">Download</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq">GitHub</a><a class="si" href="https://x.com/btcqproof" target="_blank" rel="noopener" aria-label="BTCQ on X" title="X"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="si si-dc" href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener" aria-label="BTCQ on Discord" title="Discord"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a><a class="si si-bt" href="https://bitcointalk.org/index.php?topic=5601888.0" target="_blank" rel="noopener" aria-label="BTCQ on Bitcointalk" title="Bitcointalk"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></a>
     </nav>
   </div>
 </header>
@@ -180,12 +198,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <div class="band hero">
     <div class="wrap herogrid">
       <div>
-        <span class="pill"><i aria-hidden="true"></i>Mainnet live since Sun 20 Dec 2026, 16:00 UTC · no premine</span>
+        <a class="pill" href="#mainnet" style="color:inherit;text-decoration:none"><i class="live" aria-hidden="true"></i><span>Mainnet live since 20 Dec 2026, 16:00 UTC<span id="hero-height"></span></span></a>
         <h1>Bitcoin's design, built for quantum-safe signatures from block 0</h1>
         <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code is open source; mainnet is live and a public testnet runs alongside it. Review and audits are welcome.</p>
         <div class="ctas">
           <a class="btn solid" href="#download">Download the wallet</a>
-          <a class="btn" href="https://github.com/btcqproof/bitcoin/tree/btcq">Read the code on GitHub</a>
+          <a class="btn" href="https://pool.btcquantumproof.com/">Start mining</a>
+          <a class="btn" href="https://mainnet.btcquantumproof.com/">Mainnet explorer</a>
           <a class="btn xbtn" href="https://x.com/btcqproof" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @btcqproof on X</a>
       <a class="btn btbtn" href="https://bitcointalk.org/index.php?topic=5601888.0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg> Bitcointalk</a>
         </div>
@@ -196,13 +215,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         </ul>
       </div>
       <aside class="gcard" aria-label="The BTCQ genesis block">
-        <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Mainnet genesis, dated launch time</span></div>
+        <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Mainnet genesis, 20 Dec 2026</span></div>
         <dl id="gkv"></dl>
-        <div class="gf"><a href="#genesis">Read its headline</a><button class="copy2" id="copyhash" type="button">Copy hash</button></div>
+        <div class="gf"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">View on the explorer</a> <a href="#genesis">Read its headline</a><button class="copy2" id="copyhash" type="button">Copy hash</button></div>
       </aside>
     </div>
   </div>
-  <div class="fig" aria-label="The BTCQ chain: genesis block 0 mined, later blocks to come"><svg id="chain" role="img" aria-label="Genesis block 0 drawn on a lattice of points, followed by dashed outlines of blocks still to be mined"></svg></div>
+  <div class="fig" aria-label="The BTCQ mainnet chain: genesis block 0 and the blocks mined after it"><svg id="chain" role="img" aria-label="Genesis block 0 drawn on a lattice of points, followed by the next mined blocks"></svg></div>
 </section>
 
 <div class="figs wrap" role="list">
@@ -211,6 +230,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <div role="listitem"><b>210,000</b><span>blocks between halvings</span></div>
   <div role="listitem"><b>0</b><span>coins premined</span></div>
 </div>
+
+<section class="band" id="mainnet" aria-labelledby="mn-title">
+  <div class="wrap">
+    <div class="mn-head">
+      <h2 id="mn-title">Mainnet is live</h2>
+      <a href="https://mainnet.btcquantumproof.com/">Open the mainnet explorer →</a>
+    </div>
+    <p style="margin-top:14px">Mining opened on Sunday 20 December 2026 at 16:00 UTC. There was no premine: every BTCQ comes from a mined block.</p>
+    <div class="mn-stats" aria-live="polite">
+      <div><b id="mn-height">–</b><span>block height</span></div>
+      <div><b id="mn-hash">–</b><span>network hashrate</span></div>
+      <div><b id="mn-diff">–</b><span>difficulty</span></div>
+      <div><b id="mn-last">–</b><span>last block</span></div>
+      <div><b id="mn-mined">–</b><span>BTCQ mined so far</span></div>
+    </div>
+    <div class="mn-steps">
+      <div class="mn-step"><span class="n">1</span><h3>Get the wallet</h3><p>Install BTCQ Core for Windows, macOS or Linux. It starts on mainnet and gives you a post-quantum <code>btcq1z…</code> address.</p><a class="btn solid" href="#download">Download</a></div>
+      <div class="mn-step"><span class="n">2</span><h3>Point a miner at the pool</h3><p>Any SHA-256 miner works: Bitaxe, ASIC or rented hashrate. Use your <code>btcq1z…</code> address as the username.</p><p class="strat"><code>stratum+tcp://pool.btcquantumproof.com:3333</code></p><a class="btn" href="https://pool.btcquantumproof.com/">Pool setup</a></div>
+      <div class="mn-step"><span class="n">3</span><h3>Follow the chain</h3><p>Look up blocks, transactions and your address on the explorer. Mined coins can be spent after 100 confirmations.</p><a class="btn" href="https://mainnet.btcquantumproof.com/">Explorer</a></div>
+    </div>
+    <p class="mn-note">Bitcoin pools can merge-mine BTCQ (AuxPoW, chain ID <code>0x7333</code>): see the <a href="https://github.com/btcqproof/bitcoin/blob/btcq/doc/btcq/merged-mining.md">merged mining guide</a>. Want to practise first? Use the <a href="https://testnet.btcquantumproof.com">testnet</a>.</p>
+  </div>
+</section>
+
 
 <section class="band mistband" id="download">
   <div class="wrap">
@@ -323,12 +366,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 <section class="band mistband" id="genesis">
   <div class="wrap">
     <h2>The mainnet genesis block</h2>
-    <p style="margin-top:16px">Like Bitcoin's genesis, BTCQ's carries a news headline: the title of The Block's report of 8 December 2026 on the weakness AI labs found in elliptic-curve cryptography. It is dated at the launch time, 20 December 2026 16:00 UTC, because the difficulty schedule starts from it.</p>
+    <p style="margin-top:16px">Like Bitcoin's genesis, BTCQ's carries a news headline: the title of The Block's report of 8 December 2026 on the weakness AI labs found in elliptic-curve cryptography. It is dated at the launch time, 20 December 2026 16:00:01 UTC, because the difficulty schedule starts from it. Nodes accepted no block before that moment; <a href="https://mainnet.btcquantumproof.com/block/1">block 1</a> followed 33 seconds later.</p>
     <div class="block">
       <div class="head"><b>Block 0 coinbase message</b></div>
       <div class="msg">08/Dec/2026 Anthropic, OpenAI discover 'serious' weakness in elliptic-curve cryptography</div>
     </div>
-    <p style="margin-top:18px">Anyone can rebuild it. The script also checks itself against Bitcoin's original genesis block:</p>
+    <p style="margin-top:18px"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">See block 0 on the mainnet explorer</a>. Anyone can rebuild it. The script also checks itself against Bitcoin's original genesis block:</p>
     <pre><code>python3 contrib/btcq/mine_genesis.py --selftest</code></pre>
   </div>
 </section>
@@ -407,7 +450,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     ["Hash", HASH, "hash"],
     ["Previous", "none, first block", ""],
     ["Merkle root", "984491d658f4…6909a143", ""],
-    ["Time", "2026-12-20 16:00:01 UTC (launch)", ""],
+    ["Time", "2026-12-20 16:00:01 UTC", ""],
     ["Nonce", "3,752,311,477", ""],
     ["Difficulty bits", "0x1d00ffff", ""],
     ["Reward", "50 BTCQ to OP_RETURN, unspendable", ""]
@@ -455,12 +498,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       return g;
     };
     out += `<ellipse cx="${x0 + big / 2 + dep / 2}" cy="${base + 6}" rx="${big * 0.62}" ry="${big * 0.06}" fill="#000" opacity=".22"/>`;
-    out += cube(x0, big, false, "0", ["0000000039919…", "5 Dec 2026"]);
+    out += cube(x0, big, false, "0", ["0000000082cc9…", "20 Dec 2026"]);
     let x = x0 + big + dep + (narrow ? 22 : 40);
     let w = big * 0.62, n = 1;
     while (x + w + w * 0.22 < W - 8 && n < 6) {
       out += `<path d="M${x - (narrow ? 20 : 36)} ${base - w / 2}h${narrow ? 14 : 28}" stroke="currentColor" stroke-width="2.5" opacity=".7"/>`;
-      out += cube(x, w, true, String(n), null);
+      out += cube(x, w, false, String(n), null);
       x += w + w * 0.22 + (narrow ? 22 : 40);
       w *= 0.86; n++;
     }
@@ -472,6 +515,24 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   };
   const chainObserver = new ResizeObserver(draw);
   chainObserver.observe(s);
+}
+
+{
+  const API = "https://mainnet.btcquantumproof.com/api/stats";
+  const fmtRate = h => { const u = ["H/s","kH/s","MH/s","GH/s","TH/s","PH/s","EH/s"]; let i = 0; while (h >= 1000 && i < u.length - 1) { h /= 1000; i++; } return (h >= 100 ? h.toFixed(0) : h.toFixed(1)) + " " + u[i]; };
+  const fmtDiff = d => d >= 1e9 ? (d / 1e9).toFixed(2) + " G" : d >= 1e6 ? (d / 1e6).toFixed(2) + " M" : Math.round(d).toLocaleString("en-US");
+  const ago = t => { const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " h " + (m % 60) + " min ago"; };
+  const mined = h => { let total = 0, reward = 50, left = h; while (left > 0 && reward > 1e-8) { const n = Math.min(left, 210000); total += n * reward; left -= n; reward /= 2; } return total; };
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  const load = () => fetch(API, {cache: "no-store"}).then(r => r.json()).then(d => {
+    set("mn-height", d.height.toLocaleString("en-US"));
+    set("mn-hash", fmtRate(d.network_hashps));
+    set("mn-diff", fmtDiff(d.difficulty));
+    set("mn-last", ago(d.time));
+    set("mn-mined", mined(d.height).toLocaleString("en-US"));
+    set("hero-height", " · block " + d.height.toLocaleString("en-US"));
+  }).catch(() => {});
+  load(); setInterval(load, 60000);
 }
 </script>
 </body>
