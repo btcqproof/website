@@ -290,6 +290,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <p class="small">These testnet builds start on the testnet by themselves (the mainnet builds above run it too, started with <code>-testnet4</code>). The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, or <code>cpuminer</code>) at the <a href="https://pool.btcquantumproof.com/testnet/">testnet pool</a> (ports 13333 and 14334) with your <code>tbtcq1…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/testnet-20261213">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/b85bae6">b85bae6</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
       </div>
     </div>
+    <div class="dlc live" id="electrum" style="margin-top:clamp(20px,3vw,40px)">
+      <h3>Electrum-BTCQ <span class="badge test">Light wallet, new</span></h3>
+      <p>A light wallet that does not download the chain: it starts in seconds and connects to <code>electrum.btcquantumproof.com</code>. It creates and spends the same post-quantum <code>btcq1z…</code> addresses as BTCQ Core (ML-DSA-65), from a 12-word seed, and the same keys give the same addresses in both. It is a fork of Electrum 4.9.0 and is not affiliated with the Electrum developers. Lightning, multisig and hardware wallets are not available yet.</p>
+      <div class="scroll">
+      <table>
+        <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-setup.exe">.exe, 50 MB</a></td></tr>
+        <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-portable.exe">.exe, 67 MB</a></td></tr>
+        <tr><td>Linux <span class="muted">x86_64 AppImage</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-x86_64.AppImage">.AppImage, 82 MB</a></td></tr>
+        <tr><td>macOS <span class="muted">from source, a few Terminal commands</span></td><td><a href="https://github.com/btcqproof/electrum/releases/tag/btcq-1.0.0#macos-from-source">.tar.gz, 11 MB</a></td></tr>
+      </table>
+      </div>
+      <p class="small">It starts on mainnet; start it with <code>--testnet</code> (or the Testnet shortcut on Windows) for the testnet. Write down your seed: it is the only backup. Windows may warn that the app is unknown: choose More info, then Run anyway. Checksums and the signature are on the <a href="https://github.com/btcqproof/electrum/releases/tag/btcq-1.0.0">GitHub release</a>, signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>. Source: <a href="https://github.com/btcqproof/electrum">btcqproof/electrum</a>, server: <a href="https://github.com/btcqproof/electrumx">btcqproof/electrumx</a>.</p>
+    </div>
   </div>
 </section>
 
