@@ -74,7 +74,7 @@ const scriptFor = async (chain, addr) => chain === 'btc' ? B.btcScriptForAddress
 const minAmount = { btc: 20000n, btcq: 100000n };
 
 // ---------- create an offer ----------
-let giveChain = 'btcq';
+let giveChain = 'btc';
 function setDirection() {
   const get = S.other(giveChain);
   $('give-chip').textContent = UNIT[giveChain]; $('give-chip').className = 'chip' + (giveChain === 'btc' ? ' btc' : '');
@@ -92,9 +92,22 @@ function updateRate() {
   const btc = giveChain === 'btc' ? g : r, q = giveChain === 'btc' ? r : g;
   $('rate').textContent = `1 ${UNIT.btcq} = ${(Number(btc) / Number(q)).toFixed(8)} ${UNIT.btc}`;
 }
+// the best offer on the book for the direction chosen in the widget
+function updateBest() {
+  const el = $('w-best'); el.replaceChildren();
+  const rows = bookRows().filter(b => b.info.give === S.other(giveChain) && !byId(b.id)); // others' offers giving what I want
+  if (!rows.length) return;
+  const rate = b => Number(b.info.btc) / Number(b.info.btcq);
+  const best = rows.sort((a, b) => giveChain === 'btc' ? rate(a) - rate(b) : rate(b) - rate(a))[0];
+  el.append(h('span', { class: 'muted' }, `Best on the book: ${rate(best).toFixed(8)} · `),
+    h('a', { href: '#', onclick: ev => { ev.preventDefault(); takeFromBook(best); } }, `take ${fmt(best.info[S.other(giveChain)], S.other(giveChain))}`));
+}
 $('b-flip').onclick = () => { giveChain = S.other(giveChain); const a = $('i-give').value; $('i-give').value = $('i-get').value; $('i-get').value = a; setDirection(); };
 $('i-give').oninput = $('i-get').oninput = updateRate;
-$('b-new').onclick = () => { err('new-err'); setDirection(); show('new'); location.hash = 'new'; };
+// risks: open until the user has accepted them once in this browser
+const RISK_KEY = 'btcq-swap-risks-read';
+if (!localStorage.getItem(RISK_KEY)) $('risks').open = true;
+for (const id of ['c-ack-new', 'c-ack-take']) $(id).onchange = e => { if (e.target.checked) localStorage.setItem(RISK_KEY, '1'); };
 $('b-create').onclick = async () => {
   err('new-err');
   try {
@@ -500,7 +513,7 @@ function renderHome() {
       h('td', { class: 'small muted' }, when(s.created)), h('td', { class: 'r' }, h('span', { class: 'status ' + cls }, label)));
   }));
 }
-function goHome() { current = null; history.replaceState(null, '', location.pathname + location.search); renderHome(); renderBoard(); show('home'); }
+function goHome() { current = null; history.replaceState(null, '', location.pathname + location.search); err('new-err'); setDirection(); renderHome(); renderBoard(); show('home'); }
 document.querySelectorAll('.b-back').forEach(b => b.onclick = goHome);
 $('home-link').onclick = e => { e.preventDefault(); goHome(); };
 $('b-backup-all').onclick = () => download(`btcq-swaps-${NET}-${new Date().toISOString().slice(0, 10)}.json`, backupOf(swaps));
@@ -541,20 +554,29 @@ async function onBoardEvent(e) {
   if (o.id !== id || o.n !== NET) return;
   board.set(id, { e, id, info: { status: info.status, code: info.code, give: o.g, btc: o.ab, btcq: o.aq, expires: o.x } }); renderBoard();
 }
+const bookRows = () => [...board.values()].filter(b => b.info.status === 'open' && b.info.expires > now());
+async function takeFromBook(b) {
+  try { const o = await readOffer(b.info.code); if (o.id !== b.id) throw new Error('Inconsistent offer.'); showOffer(o); } catch (x) { alert(x.message); }
+}
 function renderBoard() {
-  const rows = [...board.values()].filter(b => b.info.status === 'open' && b.info.expires > now() && b.e.pubkey)
-    .sort((a, b) => b.e.created_at - a.e.created_at).slice(0, 50);
-  $('board-empty').hidden = rows.length > 0;
-  $('board').replaceChildren(...rows.map(b => {
-    const mine = byId(b.id), get = b.info.give, give = S.other(get); // the taker gets what the maker gives
-    const amt = { btc: b.info.btc, btcq: b.info.btcq };
-    return h('tr', {},
-      h('td', {}, h('span', { class: 'muted small' }, 'Get '), h('span', { class: get === 'btc' ? 'c-btc' : 'c-q' }, fmt(amt[get], get)),
-        h('span', { class: 'rate small dim' }, `for ${fmt(amt[give], give)} · 1 ${UNIT.btcq} = ${(Number(amt.btc) / Number(amt.btcq)).toFixed(8)} ${UNIT.btc}`)),
-      h('td', { class: 'small muted' }, 'expires in ' + dur(b.info.expires - now())),
-      h('td', { class: 'r' }, mine ? h('span', { class: 'tag' }, mine.role === 'maker' ? 'your offer' : 'taken by you')
-        : h('button', { onclick: async () => { try { const o = await readOffer(b.info.code); if (o.id !== b.id) throw new Error('Inconsistent offer.'); showOffer(o); } catch (x) { alert(x.message); } } }, 'Take')));
-  }));
+  const rows = bookRows(), rate = b => Number(b.info.btc) / Number(b.info.btcq);
+  // asks: makers give BTCQ (you buy BTCQ); bids: makers give BTC (you sell BTCQ)
+  const asks = rows.filter(b => b.info.give === 'btcq').sort((a, b) => rate(b) - rate(a)).slice(-25);
+  const bids = rows.filter(b => b.info.give === 'btc').sort((a, b) => rate(b) - rate(a)).slice(0, 25);
+  const max = Math.max(1, ...rows.map(b => Number(b.info.btcq)));
+  const line = (b, side) => {
+    const mine = byId(b.id);
+    const r = h('div', { class: 'orow ' + side, title: `Expires in ${dur(b.info.expires - now())}`, onclick: mine ? null : () => takeFromBook(b) },
+      h('span', { class: 'px' }, rate(b).toFixed(8)), h('span', {}, Q.formatAmount(BigInt(b.info.btcq))), h('span', { class: 'muted' }, Q.formatAmount(BigInt(b.info.btc))),
+      mine ? h('span', { class: 'tag' }, mine.role === 'maker' ? 'yours' : 'taken') : h('button', { class: 'small ' + side }, side === 'ask' ? 'Buy' : 'Sell'));
+    r.style.setProperty('--d', (Number(b.info.btcq) / max * 100).toFixed(1) + '%');
+    return r;
+  };
+  $('asks').replaceChildren(...asks.map(b => line(b, 'ask')));
+  $('bids').replaceChildren(...bids.map(b => line(b, 'bid')));
+  $('board-empty').hidden = rows.length > 0; $('spread').hidden = rows.length === 0;
+  $('st-offers').textContent = rows.length;
+  updateBest();
 }
 // makers: apply the first valid accept code that arrives for an open offer of ours
 const acceptSubs = new Map();
@@ -572,14 +594,18 @@ function listenForAccepts() {
     }));
   }
 }
-pool.onStatus = (n, total) => { $('board-status').textContent = n ? `Live · ${n}/${total} relays` : 'Connecting to the offer board…'; };
+pool.onStatus = (n, total) => { $('board-status').textContent = n ? 'Live' : 'Connecting…'; $('board-status').classList.toggle('live', n > 0); $('st-relays').textContent = `${n}/${total}`; };
+async function updateTips() {
+  for (const c of ['btc', 'btcq']) {
+    try { const t = await chains[c].tip(); $('st-' + c).textContent = t.toLocaleString('en-US'); setConn(c, true); } catch (e) { setConn(c, false); }
+  }
+}
 
 // ---------- start ----------
 async function route() {
   const hash = location.hash.slice(1);
   if (hash.startsWith('o=')) { $('i-offer').value = hash; $('take-paste').hidden = false; $('take-offer').hidden = true; try { showOffer(await readOffer(hash)); } catch (e) { show('take'); err('take-err', e.message); } return; }
   if (hash.startsWith('swap=') && byId(hash.slice(5))) { openSwap(hash.slice(5)); return; }
-  if (hash === 'new') { setDirection(); show('new'); return; }
   if (hash === 'take') { show('take'); return; }
   goHome();
 }
@@ -589,8 +615,7 @@ async function init() {
   await Promise.all([Q.loadMLDSA('../wallet/mldsa65.wasm'), B.loadSecp('secp256k1.wasm')]);
   load(); await route();
   window.addEventListener('hashchange', () => { if (location.hash.slice(1).startsWith('o=')) route(); });
-  chains.btc.tip().then(() => setConn('btc', true), () => setConn('btc', false));
-  chains.btcq.tip().then(() => setConn('btcq', true), () => setConn('btcq', false));
+  updateTips(); setInterval(updateTips, 60000);
   pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC], since: now() - R.offerTtl }], onBoardEvent);
   listenForAccepts(); setInterval(() => { listenForAccepts(); renderBoard(); }, 30000);
   pollAll(); setInterval(pollAll, POLL_MS);

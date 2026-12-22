@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss://electrum.btcquantumproof.com:50004 wss://electrum.btcquantumproof.com:51004 https://mempool.space https://blockstream.info wss://relay.damus.io wss://nos.lol wss://relay.primal.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>BTCQ Swap: atomic swaps between Bitcoin and BTCQ</title>
+<title>BTCQ Swap: BTCQ/BTC atomic swap exchange</title>
 <meta name="description" content="Swap BTC and BTCQ directly with another person, with no exchange and no custodian: hash time-locked contracts on both chains, run entirely in your browser.">
 <meta property="og:title" content="BTCQ Swap: trustless BTC ⇄ BTCQ atomic swaps">
 <meta property="og:description" content="Peer-to-peer swaps between Bitcoin and post-quantum BTCQ. No exchange, no custodian, open source.">
@@ -32,14 +32,20 @@
 <main id="main">
   <section id="v-loading" class="view"><div class="card"><p class="muted">Loading…</p></div></section>
 
-  <!-- home -->
+  <!-- home: exchange -->
   <section id="v-home" class="view" hidden>
-    <div class="hero">
-      <h1>Swap <span class="c-btc">BTC</span> <span class="arrows">⇄</span> <span class="c-q">BTCQ</span>, peer to peer</h1>
-      <p class="lead">Trade directly with another person. Both sides lock their coins in on-chain contracts built so that one side can only take the other's coins by releasing their own. No exchange, no custodian, no account. Experimental: read the risks below first.</p>
+    <div class="market">
+      <div class="pairname"><span class="c-q">BTCQ</span><span class="dim">/</span><span class="c-btc">BTC</span><span class="tag">Atomic swaps · peer to peer</span></div>
+      <div class="stats">
+        <div><span>Open offers</span><b id="st-offers">–</b></div>
+        <div><span>BTCQ block</span><b id="st-btcq">–</b></div>
+        <div><span>Bitcoin block</span><b id="st-btc">–</b></div>
+        <div><span>Offer relays</span><b id="st-relays">–</b></div>
+      </div>
     </div>
-    <div class="card risks" id="risks">
-      <h2>Read before you swap</h2>
+
+    <details class="risks" id="risks">
+      <summary><b>Experimental software.</b> Read before you swap: risks and terms</summary>
       <ul>
         <li><b>Experimental software, provided "as is", without any warranty</b> (MIT licence). It has not been audited; review and audits are welcome. Use it at your own risk, and only with amounts you can afford to lose.</li>
         <li><b>Chain reorganizations.</b> BTCQ is a young chain with a small hash rate. Someone who controls or rents more hash rate than the rest of the network, or a large pool that merge-mines BTCQ, can rewrite recent BTCQ blocks and take back coins after a swap has finished. The tool waits for 10 to 60 BTCQ confirmations, depending on the amount; this makes such an attack harder and more expensive, but does not make it impossible.</li>
@@ -47,26 +53,43 @@
         <li><b>Your keys, your responsibility.</b> The keys and the secret exist only in this browser and in the backup file you download. If both are lost before a swap is finished, nobody can recover the coins.</li>
         <li><b>Not a service.</b> The BTCQ developers are not a party to any swap. They do not match orders, hold coins, charge fees, set prices or see your swaps. Offers on the board are posted by users and are not checked. You choose the other person and the terms, and you are responsible for them, including taxes and the laws that apply to you.</li>
       </ul>
-    </div>
-    <div class="grid2">
-      <button class="action" id="b-new">
-        <span class="ico">＋</span>
-        <b>Create an offer</b>
-        <span>Set the amounts, then send the offer link to the other person.</span>
-      </button>
-      <button class="action" id="b-take">
-        <span class="ico">⇣</span>
-        <b>Take an offer</b>
-        <span>Open an offer link, or paste the code you received.</span>
-      </button>
-    </div>
+    </details>
 
+    <div class="dex">
+      <div class="card widget" id="widget">
+        <div class="wtabs"><span class="on">Swap</span><button class="ghost small" id="b-take">Paste offer link</button></div>
+        <div class="swapbox">
+          <div class="leg">
+            <label for="i-give">You pay</label>
+            <div class="amt"><input id="i-give" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="chip" id="give-chip">BTC</span></div>
+          </div>
+          <button class="flip" id="b-flip" title="Switch direction" aria-label="Switch direction">⇅</button>
+          <div class="leg">
+            <label for="i-get">You receive</label>
+            <div class="amt"><input id="i-get" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="chip" id="get-chip">BTCQ</span></div>
+          </div>
+        </div>
+        <div class="wrate"><span class="small muted" id="rate"></span><span class="small" id="w-best"></span></div>
+        <div class="fields">
+          <label><span>Receive address <em id="recv-chain"></em></span><input id="i-recv" autocomplete="off" spellcheck="false"></label>
+          <label><span>Refund address <em id="refund-chain"></em></span><input id="i-refund" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="c-post" checked> Post on the public order book, so anyone can take it</label>
+        <label class="check ack" hidden><input type="checkbox" id="c-ack-new"> I have read the risks and terms above and accept them. I swap at my own risk.</label>
+        <p id="new-err" class="err" hidden></p>
+        <button class="primary wide" id="b-create">Create offer</button>
+        <p class="small dim" id="new-terms"></p>
+      </div>
 
-    <div class="card" id="board-card">
-      <div class="card-head"><h2>Open offers</h2><span class="small muted" id="board-status">Connecting to the offer board…</span></div>
-      <table class="swaps board"><tbody id="board"></tbody></table>
-      <p id="board-empty" class="muted small">No open offers right now. Create one: it appears here for everyone.</p>
-      <p class="small dim">Offers are posted by users on Nostr relays, not by BTCQ. Check the amounts before you take one; you always lock second, after the other side's coins are confirmed.</p>
+      <div class="card book">
+        <div class="card-head"><h2>Order book</h2><span class="small muted" id="board-status">Connecting…</span></div>
+        <div class="bookhead"><span>Rate (BTC per BTCQ)</span><span>Amount (BTCQ)</span><span>Total (BTC)</span><span></span></div>
+        <div class="side asks" id="asks"></div>
+        <div class="spread" id="spread"><span>Sell offers above · buy offers below</span></div>
+        <div class="side bids" id="bids"></div>
+        <p id="board-empty" class="muted small empty">No open offers yet. Set your amounts and create the first one.</p>
+        <p class="small dim">Offers are posted by users over Nostr and are not checked. Each offer is taken whole. As the taker you always lock second, after the other side's coins are confirmed.</p>
+      </div>
     </div>
 
     <div class="card" id="swaps-card">
@@ -90,34 +113,6 @@
     </div>
   </section>
 
-  <!-- create offer -->
-  <section id="v-new" class="view" hidden>
-    <div class="card narrow">
-      <div class="card-head"><h2>Create an offer</h2><button class="ghost small b-back">Back</button></div>
-      <div class="swapbox">
-        <div class="leg">
-          <label for="i-give">You send</label>
-          <div class="amt"><input id="i-give" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="chip" id="give-chip">BTC</span></div>
-        </div>
-        <button class="flip" id="b-flip" title="Switch direction" aria-label="Switch direction">⇅</button>
-        <div class="leg">
-          <label for="i-get">You receive</label>
-          <div class="amt"><input id="i-get" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="chip" id="get-chip">BTCQ</span></div>
-        </div>
-        <div class="rate small muted" id="rate"></div>
-      </div>
-      <div class="fields">
-        <label><span>Receive address <em id="recv-chain"></em></span><input id="i-recv" autocomplete="off" spellcheck="false"></label>
-        <label><span>Refund address <em id="refund-chain"></em></span><input id="i-refund" autocomplete="off" spellcheck="false"></label>
-      </div>
-      <label class="check"><input type="checkbox" id="c-post" checked> Post on the public offer board, so anyone can take it (you can also send the link yourself)</label>
-      <p class="small muted" id="new-terms"></p>
-      <label class="check ack" hidden><input type="checkbox" id="c-ack-new"> I have read "Read before you swap" and accept these risks. I swap at my own risk.</label>
-      <p id="new-err" class="err" hidden></p>
-      <div class="row"><button class="primary" id="b-create">Create offer</button></div>
-    </div>
-  </section>
-
   <!-- take offer -->
   <section id="v-take" class="view" hidden>
     <div class="card narrow">
@@ -135,7 +130,7 @@
           <label><span>Refund address <em id="t-refund-chain"></em></span><input id="i-t-refund" autocomplete="off" spellcheck="false"></label>
         </div>
         <p class="small muted" id="take-terms"></p>
-      <label class="check ack" hidden><input type="checkbox" id="c-ack-take"> I have read "Read before you swap" and accept these risks. I swap at my own risk.</label>
+      <label class="check ack" hidden><input type="checkbox" id="c-ack-take"> I have read the risks and terms on the start page and accept them. I swap at my own risk.</label>
         <p id="take-err2" class="err" hidden></p>
         <div class="row"><button class="primary" id="b-accept">Accept offer</button><button class="ghost" id="b-take-cancel">Cancel</button></div>
       </div>
