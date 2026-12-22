@@ -45,12 +45,12 @@ export function checkOffer(o, nowS) {
   const ok = isHex(o.id, 16) && ['btc', 'btcq'].includes(o.g) && ['mainnet', 'testnet'].includes(o.n) && isSats(o.ab) && isSats(o.aq)
     && isHex(o.h, 64) && typeof o.mb === 'string' && /^0[23][0-9a-f]{64}$/.test(o.mb) && isHex(o.mq, 64)
     && isInt(o.x, 0, nowS + MAX_OFFER_TTL + 3600) && (o.r === undefined || o.r === 2) && (o.p === undefined || o.p === 0 || o.p === 1)
-    && (o.p === 1 ? (o.np === undefined || isHex(o.np, 64)) : o.np === undefined);
+    && (o.p === 1 ? (o.np === undefined || isHex(o.np, 64)) : o.np === undefined) && (o.nn === undefined || isHex(o.nn, 64));
   if (!ok) throw new Error('This offer is not valid.');
   return o;
 }
 export function checkAccept(a) {
-  const ok = isHex(a.id, 16) && isInt(a.t0, 1700000000, 4000000000) && typeof a.tb === 'string' && /^0[23][0-9a-f]{64}$/.test(a.tb) && isHex(a.tq, 64);
+  const ok = isHex(a.id, 16) && isInt(a.t0, 1700000000, 4000000000) && typeof a.tb === 'string' && /^0[23][0-9a-f]{64}$/.test(a.tb) && isHex(a.tq, 64) && (a.tn === undefined || isHex(a.tn, 64));
   if (!ok) throw new Error('This accept code is not valid.');
   return a;
 }

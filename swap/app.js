@@ -113,6 +113,14 @@ function updateBest() {
 }
 $('b-flip').onclick = () => { giveChain = S.other(giveChain); const a = $('i-give').value; $('i-give').value = $('i-get').value; $('i-get').value = a; setDirection(); };
 $('i-give').oninput = $('i-get').oninput = updateRate;
+// the Nostr account to notify (a public key) is remembered for the next offer
+const NPUB_KEY = 'btcq-swap-npub';
+for (const id of ['i-npub', 'i-t-npub']) { try { $(id).value = localStorage.getItem(NPUB_KEY) || ''; } catch (e) {} }
+function readNpub(id) {
+  const v = $(id).value.trim(); if (!v) { try { localStorage.removeItem(NPUB_KEY); } catch (e) {} return null; }
+  const k = N.parseNpub(v); if (!k) throw new Error('That is not a valid Nostr public key. It starts with npub1…');
+  try { localStorage.setItem(NPUB_KEY, v); } catch (e) {} return k;
+}
 // risks: open until the user has accepted them once in this browser
 const RISK_KEY = 'btcq-swap-risks-read';
 if (!localStorage.getItem(RISK_KEY)) $('risks').open = true;
@@ -128,13 +136,14 @@ $('b-create').onclick = async () => {
     const recv = $('i-recv').value.trim(), refund = $('i-refund').value.trim();
     if (!(await scriptFor(get, recv))) throw new Error(`Enter a valid ${NAME[get]} receive address.`);
     if (!(await scriptFor(giveChain, refund))) throw new Error(`Enter a valid ${NAME[giveChain]} refund address.`);
+    const notify = readNpub('i-npub');
     const keys = await S.newKeys(), sec = await S.newSecret();
     const s = { id: Q.hex(Q.randomBytes(8)), v: S.PROTOCOL_VERSION, rv: RV, net: NET, role: 'maker', created: now(), expires: now() + Number($('i-ttl').value) * 86400,
       makerGives: giveChain, amounts: { [giveChain]: gv.toString(), [get]: rv.toString() }, H: sec.H, secret: sec.secret,
       my: keys, maker: keys.pub, taker: null, recv, refund, st: {} };
     if ($('c-post').checked) s.nostr = { sk: N.newNostrKey() };
     s.offerCode = await S.encodeCode('offer', { v: S.PROTOCOL_VERSION, n: NET, id: s.id, g: giveChain, ab: s.amounts.btc, aq: s.amounts.btcq,
-      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, r: RV, ...(s.nostr ? { p: 1, np: N.pubkeyOf(s.nostr.sk) } : { p: 0 }) });
+      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, r: RV, ...(notify ? { nn: notify } : {}), ...(s.nostr ? { p: 1, np: N.pubkeyOf(s.nostr.sk) } : { p: 0 }) });
     log(s, 'Offer created'); swaps.unshift(s); save();
     if (s.nostr) { await publishOffer(s, 'open'); log(s, 'Offer posted on the public board'); save(); listenForAccepts(); }
     openSwap(s.id);
@@ -189,11 +198,13 @@ $('b-accept').onclick = async () => {
     const recv = $('i-t-recv').value.trim(), refund = $('i-t-refund').value.trim();
     if (!(await scriptFor(get, recv))) throw new Error(`Enter a valid ${NAME[get]} receive address.`);
     if (!(await scriptFor(give, refund))) throw new Error(`Enter a valid ${NAME[give]} refund address.`);
+    const notify = readNpub('i-t-npub');
     const keys = await S.newKeys(), t0 = now();
     const s = { id: o.id, v: S.PROTOCOL_VERSION, rv: o.r || 1, net: NET, role: 'taker', created: now(), expires: o.x, makerGives: o.g,
       amounts: { btc: o.ab, btcq: o.aq }, H: o.h, my: keys, maker: { btc: o.mb, btcq: o.mq }, taker: keys.pub,
       t0, Tm: t0 + rs(o).makerLock, Tt: t0 + rs(o).takerLock, recv, refund, st: {} };
-    s.acceptCode = await S.encodeCode('accept', { v: S.PROTOCOL_VERSION, id: s.id, t0, tb: keys.pub.btc, tq: keys.pub.btcq });
+    s.acceptCode = await S.encodeCode('accept', { v: S.PROTOCOL_VERSION, id: s.id, t0, tb: keys.pub.btc, tq: keys.pub.btcq, ...(notify ? { tn: notify } : {}) });
+    if (o.nn) { s.peerNpub = o.nn; notifyMakerAccepted(o, s).catch(() => {}); }
     log(s, 'Offer accepted'); swaps.unshift(s);
     if (o.p) { s.sentAccept = true; pool.publish(await N.signEvent(N.newNostrKey(), N.KIND, [['d', 'accept:' + s.id + ':' + Q.hex(Q.randomBytes(4))], ['t', TOPIC + '-accept'], ['o', s.id]], s.acceptCode)); log(s, 'Accept code sent to the maker over Nostr'); }
     save(); pendingOffer = null; openSwap(s.id);
@@ -206,7 +217,7 @@ async function applyAccept(s, text) {
   if (s.cancelled) throw new Error('You cancelled this offer.');
   if (a.t0 > now() + 600) throw new Error('This accept code is dated in the future. Check the clocks and ask for a new one.');
   if (now() - a.t0 > rs(s).acceptMaxAge) throw new Error('This accept code is too old to start safely. Create a new offer.');
-  s.taker = { btc: a.tb, btcq: a.tq }; s.t0 = a.t0; s.Tm = a.t0 + rs(s).makerLock; s.Tt = a.t0 + rs(s).takerLock;
+  s.taker = { btc: a.tb, btcq: a.tq }; if (a.tn) s.peerNpub = a.tn; s.t0 = a.t0; s.Tm = a.t0 + rs(s).makerLock; s.Tt = a.t0 + rs(s).takerLock;
   log(s, 'Accept code added'); save();
 }
 
@@ -529,6 +540,7 @@ async function pollOne(s) {
   if (!s || !s.taker || busy.has(s.id)) return;
   busy.add(s.id);
   try {
+    const was = s.phase;
     let o = await observe(s);
     obsCache.set(s.id, o);
     const before = JSON.stringify(s.st);
@@ -536,6 +548,7 @@ async function pollOne(s) {
     s.phase = phaseOf(s, o);
     if (JSON.stringify(s.st) !== before) { o = await observe(s); obsCache.set(s.id, o); s.phase = phaseOf(s, o); }
     s.updated = now(); save();
+    if (s.phase !== was) { notifyHere(s); await notifyPeer(s); save(); }
   } catch (e) { console.warn('poll', s.id, e); }
   finally { busy.delete(s.id); if (current === s.id && !$('v-swap').hidden) renderSwap(); if (!$('v-home').hidden) renderHome(); }
 }
@@ -669,6 +682,64 @@ async function updateTips() {
   }
 }
 
+// ---------- notifications ----------
+// (A) this browser: a system notification, a sound and the tab title, when a swap needs you or is done.
+const NOTIFY_KEY = 'btcq-swap-notify';
+let notifyOn = (() => { try { return localStorage.getItem(NOTIFY_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted'; } catch (e) { return false; } })();
+let audio = null;
+function showNotifyButton() { $('b-notify').textContent = 'Browser notifications: ' + (notifyOn ? 'on' : 'off'); $('b-notify').classList.toggle('on', notifyOn); }
+$('b-notify').onclick = async () => {
+  if (!('Notification' in window)) return alert('This browser does not support notifications. Use the Nostr option instead.');
+  if (notifyOn) { notifyOn = false; try { localStorage.setItem(NOTIFY_KEY, '0'); } catch (e) {} return showNotifyButton(); }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') return alert('Notifications are blocked for this site. Allow them in the browser\'s site settings, then try again.');
+  notifyOn = true; try { localStorage.setItem(NOTIFY_KEY, '1'); } catch (e) {}
+  try { audio = audio || new AudioContext(); } catch (e) {}
+  showNotifyButton(); localAlert('Notifications are on', 'You will be notified here when a swap needs you.');
+};
+const HERE = {
+  maker: { 'await-maker-lock': ['Your offer was accepted', s => `Lock your ${fmt(s.amounts[s.makerGives], s.makerGives)} before ${when(s.t0 + rs(s).acceptMaxAge)}.`],
+           'await-maker-claim': ['The other side locked their coins', () => 'Keep the swap page open: your claim is sent automatically.'],
+           'complete': ['Swap complete', s => `You received ${fmt(s.amounts[myGets(s)], myGets(s))}.`],
+           'refunded': ['Swap refunded', () => 'Your coins came back to your refund address.'] },
+  taker: { 'await-taker-lock': ['Time to lock your coins', s => `The maker's coins are confirmed. Lock yours before ${when(s.Tt - rs(s).takerLockCutoff)}.`],
+           'await-taker-claim': ['The maker claimed: claiming yours', () => 'Keep the swap page open: your claim is sent automatically.'],
+           'complete': ['Swap complete', s => `You received ${fmt(s.amounts[myGets(s)], myGets(s))}.`],
+           'taken-by-other': ['Offer taken by someone else', () => 'Your acceptance will not start. You did not lock anything.'],
+           'cancelled': ['Offer cancelled', () => 'The maker cancelled the offer before locking anything.'],
+           'refunded': ['Swap refunded', () => 'Your coins came back to your refund address.'] },
+};
+let flash = null;
+function localAlert(title, body, tag) {
+  try { new Notification(title, { body, tag, icon: '../favicon.svg' }); } catch (e) {}
+  try { if (audio) { audio.resume(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.08, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.5); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.5); } } catch (e) {}
+  if (document.hidden && !flash) { const t0 = document.title; let i = 0; flash = setInterval(() => { document.title = i++ % 2 ? t0 : '(!) ' + title; }, 1000);
+    const stop = () => { clearInterval(flash); flash = null; document.title = t0; document.removeEventListener('visibilitychange', stop); }; document.addEventListener('visibilitychange', stop); }
+}
+function notifyHere(s) {
+  const m = HERE[s.role][s.phase]; if (!m || !notifyOn || s.notifiedHere === s.phase) return;
+  s.notifiedHere = s.phase; localAlert(m[0], m[1](s), s.id + s.phase);
+}
+// (B) the other person's Nostr account, if they gave one: an encrypted direct message, sent once per step,
+// by the page of whoever just moved the swap forward. Only the recipient can read it.
+const SWAP_URL = 'https://btcquantumproof.com/swap/' + (NET === 'testnet' ? '?net=testnet' : '');
+const PEER = {
+  maker: { 'await-taker-lock': s => `BTCQ Swap: the other side's ${fmt(s.amounts[s.makerGives], s.makerGives)} are locked and confirmed. Lock your ${fmt(s.amounts[S.other(s.makerGives)], S.other(s.makerGives))} before ${new Date((s.Tt - rs(s).takerLockCutoff) * 1000).toUTCString()}.`,
+           'await-taker-claim': s => `BTCQ Swap: the other side claimed, so the secret is on chain. Open the swap page to claim your ${fmt(s.amounts[s.makerGives], s.makerGives)}; it is claimed automatically while the page is open.` },
+  taker: { 'await-maker-claim': s => `BTCQ Swap: the other side locked ${fmt(s.amounts[S.other(s.makerGives)], S.other(s.makerGives))} and it is confirmed. Open the swap page so it can claim them before ${new Date((s.Tt - rs(s).makerClaimCutoff) * 1000).toUTCString()}.` },
+};
+async function notifyPeer(s) {
+  const f = PEER[s.role][s.phase]; if (!f || !s.peerNpub) return;
+  s.dm = s.dm || {}; if (s.dm[s.phase]) return;
+  s.dm[s.phase] = now();
+  pool.publish(await N.directMessage(s.peerNpub, `${f(s)}\nOpen it in the browser where you made the swap: ${SWAP_URL}\nThis is an automatic message from the swap page of the person you are swapping with.`));
+}
+async function notifyMakerAccepted(o, s) {
+  if (!o.nn) return;
+  const g = o.g, r = S.other(g);
+  pool.publish(await N.directMessage(o.nn, `BTCQ Swap: your offer (${fmt(o.g === 'btc' ? o.ab : o.aq, g)} for ${fmt(r === 'btc' ? o.ab : o.aq, r)}) was accepted. Open the swap page and lock your coins before ${new Date((s.t0 + rs(o).acceptMaxAge) * 1000).toUTCString()}.\nOpen it in the browser where you made the offer: ${SWAP_URL}\nThis is an automatic message from the taker's swap page.`));
+}
+
 // ---------- start ----------
 async function route() {
   const hash = location.hash.slice(1);
@@ -684,7 +755,7 @@ async function init() {
   await Promise.all([Q.loadMLDSA('../wallet/mldsa65.wasm'), B.loadSecp('secp256k1.wasm')]);
   load(); await route();
   window.addEventListener('hashchange', () => { if (location.hash.slice(1).startsWith('o=')) route(); });
-  updateTips(); setInterval(updateTips, 60000);
+  updateTips(); setInterval(updateTips, 60000); showNotifyButton();
   pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC], since: now() - S.MAX_OFFER_TTL }], onBoardEvent);
   heartbeat(); setInterval(heartbeat, HEARTBEAT_MS);
   listenForAccepts(); setInterval(() => { listenForAccepts(); renderBoard(); }, 30000);

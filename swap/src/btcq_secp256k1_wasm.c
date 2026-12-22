@@ -7,6 +7,7 @@
 #include "../include/secp256k1_preallocated.h"
 #include "../include/secp256k1_extrakeys.h"
 #include "../include/secp256k1_schnorrsig.h"
+#include "../include/secp256k1_ecdh.h"
 
 #define EXPORT(name) __attribute__((export_name(#name)))
 
@@ -84,5 +85,14 @@ EXPORT(schnorr_verify) int schnorr_verify(void) {
     secp256k1_xonly_pubkey xpk;
     if (!secp256k1_xonly_pubkey_parse(ctx, &xpk, buf_xonly)) return 0;
     return secp256k1_schnorrsig_verify(ctx, buf_sig64, buf_msg, 32, &xpk);
+}
+/* ECDH for NIP-04: the x coordinate of seckey * (pub_ptr, 33-byte compressed point), unhashed, into xonly_ptr */
+static int copy_x(unsigned char *out, const unsigned char *x32, const unsigned char *y32, void *data) {
+    (void)y32; (void)data; memcpy(out, x32, 32); return 1;
+}
+EXPORT(ecdh_x) int ecdh_x(void) {
+    secp256k1_pubkey pk;
+    if (!secp256k1_ec_pubkey_parse(ctx, &pk, buf_pub, 33)) return 0;
+    return secp256k1_ecdh(ctx, buf_xonly, &pk, buf_seckey, copy_x, NULL);
 }
 EXPORT(wipe) void wipe(void) { memset(buf_seckey, 0, 32); memset(buf_rand, 0, 32); }

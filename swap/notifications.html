@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Get notified when your offer is taken · BTCQ Swap</title>
+<meta name="description" content="How to get a notification when someone accepts your BTCQ Swap offer, or when a swap needs you: in your browser, or on your phone through Nostr.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../favicon.svg" alt="" width="30" height="30"><span>BTCQ <b>Swap</b></span></a>
+  <nav class="sitenav" aria-label="BTCQ"><a href="../">← Home</a><a href="./">Swap</a><a href="../wallet/">Wallet</a></nav>
+</header>
+
+<main class="guide">
+  <h1>Get notified when your offer is taken</h1>
+  <p class="lead">You don't have to watch the swap page. When someone accepts your offer, you have 12 hours to lock your coins. There are two ways to hear about it: notifications from your browser, or a private message on your phone through Nostr. You can use both.</p>
+
+  <div class="card">
+    <h2>What you are notified about</h2>
+    <table class="swaps plain">
+      <tr><td><b>Your offer was accepted</b></td><td class="muted">Lock your coins within 12 hours.</td></tr>
+      <tr><td><b>The maker's coins are confirmed</b></td><td class="muted">If you took an offer: time to lock yours.</td></tr>
+      <tr><td><b>The other side locked</b></td><td class="muted">Open the swap page so it can claim your coins.</td></tr>
+      <tr><td><b>The other side claimed</b></td><td class="muted">Open the swap page to claim yours.</td></tr>
+      <tr><td><b>Swap complete, refunded, cancelled</b></td><td class="muted">Browser notifications only.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="browser">
+    <h2>1. Browser notifications</h2>
+    <p class="muted">Good when your computer stays on. They work while the browser is open, even if the swap tab is in the background.</p>
+    <ol class="howto">
+      <li>Open <a href="./">btcquantumproof.com/swap</a> in the browser where you make your swaps.</li>
+      <li>In <b>Your swaps</b>, click <b>Browser notifications: off</b>.</li>
+      <li>When the browser asks, choose <b>Allow</b>. The button changes to <b>on</b> and you get a test notification.</li>
+      <li>Leave the tab open. When something happens you get a notification and a short sound, and the tab title starts blinking.</li>
+    </ol>
+    <p class="small muted">If you clicked Block by mistake: click the lock or settings icon next to the address, allow notifications for btcquantumproof.com, then click the button again. On a Mac, also check that your browser may show notifications in System Settings → Notifications.</p>
+  </div>
+
+  <div class="card" id="nostr">
+    <h2>2. On your phone, through Nostr</h2>
+    <p class="muted">Good when you are away or asleep. Nostr is an open messaging network. When the other side's swap page moves the swap forward, it sends an encrypted private message to your Nostr account. Only you can read it. Nobody runs a server for this, not even BTCQ.</p>
+    <ol class="howto">
+      <li><b>Install a Nostr app on your phone</b> and create an account. For example: <a href="https://damus.io" rel="noopener">Damus</a> (iPhone), <a href="https://primal.net" rel="noopener">Primal</a> (iPhone and Android) or <a href="https://github.com/vitorpamplona/amethyst" rel="noopener">Amethyst</a> (Android). Allow the app to send notifications.</li>
+      <li><b>Copy your public key.</b> It starts with <code>npub1</code> and is shown in your profile. Copy the <b>npub</b>, never the <b>nsec</b>: the nsec is your private key and you never paste it anywhere.</li>
+      <li><b>Paste it when you swap.</b> On the swap page, paste it in <b>Notify me on Nostr</b> when you create an offer, or when you take one. The page remembers it for the next time.</li>
+      <li><b>Check that messages reach you.</b> Messages come from a new account each time, one you don't follow. Some apps put them in a separate tab (called Requests, Other, or Unknown). Allow notifications for messages from people you don't follow, or check that tab.</li>
+    </ol>
+    <p class="small muted">The messages use NIP-04 encrypted direct messages and are sent through the same relays as the order book: relay.damus.io, nos.lol, relay.primal.net, nostr.mom and offchain.pub. If your app uses other relays only, add one of these in its relay settings.</p>
+  </div>
+
+  <div class="card risks-lite">
+    <h2>Good to know</h2>
+    <ul>
+      <li><b>Your npub is public.</b> It is part of your offer or acceptance, so anyone who sees the offer can see which Nostr account it belongs to. If you prefer, make a separate Nostr account just for swaps.</li>
+      <li><b>A message only tells you to open the swap page.</b> It never contains your keys and never asks for anything. Always open <b>btcquantumproof.com/swap</b> yourself, in the browser where you made the swap. Ignore any message that points you to another site or asks for a seed, a key or a payment: it is not from the swap page.</li>
+      <li><b>Notifications are a convenience, not a guarantee.</b> A relay can be down, or a phone can be silent. The deadlines are on the swap page; check it yourself before they run out.</li>
+      <li><b>The other side's page sends some of the messages.</b> For example, "the maker's coins are confirmed" is sent when the maker's page sees it. If their page is closed, the message comes when they open it again.</li>
+    </ul>
+  </div>
+
+  <p class="small muted">BTCQ Swap is experimental software, provided as is, without warranty. The BTCQ developers are not a party to any swap. <a href="https://github.com/btcqproof/website/tree/main/swap">Source code</a> (MIT).</p>
+</main>
+
+<footer class="foot small muted">
+  <a href="../">btcquantumproof.com</a> · <a href="./">Swap</a> · <a href="../wallet/">Web wallet</a>
+</footer>
+</body>
+</html>

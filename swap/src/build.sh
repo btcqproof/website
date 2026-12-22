@@ -8,7 +8,7 @@ S=$CORE/src/secp256k1
 cd "$(dirname "$0")"
 ${CC:-clang} --target=wasm32 -O2 -nostdlib -fno-builtin -ffreestanding -Ishim -I"$S/src" -I"$S" \
   -DUSE_EXTERNAL_DEFAULT_CALLBACKS=1 -DUSE_FORCE_WIDEMUL_INT64=1 -DECMULT_WINDOW_SIZE=2 -DCOMB_BLOCKS=11 -DCOMB_TEETH=6 \
-  -DENABLE_MODULE_EXTRAKEYS=1 -DENABLE_MODULE_SCHNORRSIG=1 \
+  -DENABLE_MODULE_EXTRAKEYS=1 -DENABLE_MODULE_SCHNORRSIG=1 -DENABLE_MODULE_ECDH=1 \
   -Wl,--no-entry -Wl,--strip-all -Wl,-z,stack-size=131072 -Wl,--initial-memory=1048576 \
   -o "$OUT" btcq_secp256k1_wasm.c "$S"/src/secp256k1.c "$S"/src/precomputed_ecmult.c "$S"/src/precomputed_ecmult_gen.c
 sha256sum "$OUT"

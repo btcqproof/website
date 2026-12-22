@@ -43,6 +43,13 @@ export function schnorrSign(sk, msg32) {
   if (!ok) throw new Error('Schnorr signing failed');
   return emem().slice(ec.sig64_ptr(), ec.sig64_ptr() + 64);
 }
+// x coordinate of sk * P (P: 33-byte compressed point), unhashed: the shared secret of Nostr NIP-04
+export function ecdhX(sk, pub33) {
+  emem().set(sk, ec.seckey_ptr()); emem().set(pub33, ec.pub_ptr());
+  const ok = ec.ecdh_x(); ec.wipe();
+  if (!ok) throw new Error('invalid public key');
+  return emem().slice(ec.xonly_ptr(), ec.xonly_ptr() + 32);
+}
 export function schnorrVerify(xonly, msg32, sig64) {
   emem().set(xonly, ec.xonly_ptr()); emem().set(msg32, ec.msg_ptr()); emem().set(sig64, ec.sig64_ptr());
   return ec.schnorr_verify() === 1;

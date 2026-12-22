@@ -24,6 +24,10 @@ the offer every 5 minutes, so the order book shows the maker as online.
 
 Neither code contains a secret, so they can be sent over any channel.
 
+Notifications ([notifications.html](notifications.html)): the page can show browser notifications, and each
+side can give a Nostr public key (npub) in its offer or acceptance. The other side's page then sends it a
+NIP-04 encrypted direct message, from a throwaway key, at each step that needs it.
+
 Contracts (both check that the preimage is 32 bytes, so it is valid on both chains):
 
 - **Bitcoin, P2WSH:** `OP_IF OP_SIZE 32 OP_EQUALVERIFY OP_SHA256 <H> OP_EQUALVERIFY <claim pubkey> OP_ELSE <T> OP_CHECKLOCKTIMEVERIFY OP_DROP <refund pubkey> OP_ENDIF OP_CHECKSIG`, ECDSA, BIP143.
@@ -38,7 +42,7 @@ possible about an hour after the time shown.
 - `btc.js`: secp256k1, Bitcoin addresses, BIP143, Esplora client (mempool.space, blockstream.info).
 - `app.js`, `index.html`, `style.css`: the interface; swaps are kept in `localStorage`.
 - `secp256k1.wasm`: libsecp256k1 from BTCQ Core (`src/secp256k1`), built by `src/build.sh`
-  (reproducible: `8b0f113e0dc600839815acf4d5746fa40ae397348725b05b941e2ea68215e10b`).
+  (reproducible: `c2ed582cae8a959bebeed4fbe0112356e0c170e9ff1841376b7acf5cfc7f4219`; ECDH is used for Nostr messages).
 - ML-DSA-65 and BTCQ transactions come from the web wallet (`../wallet/btcq.js`, `mldsa65.wasm`).
 
 Keys and the secret are made in the browser and never leave it. Keep the backup file until a

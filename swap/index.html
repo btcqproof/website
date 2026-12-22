@@ -76,6 +76,7 @@
         <div class="fields">
           <label><span>Receive address <em id="recv-chain"></em></span><input id="i-recv" autocomplete="off" spellcheck="false"></label>
           <label><span>Refund address <em id="refund-chain"></em></span><input id="i-refund" autocomplete="off" spellcheck="false"></label>
+          <label class="npub"><span>Notify me on Nostr <em>(optional, your npub)</em> <a href="notifications.html">How?</a></span><input id="i-npub" autocomplete="off" spellcheck="false" placeholder="npub1…"></label>
         </div>
         <label class="ttl"><span>Offer open for</span><select id="i-ttl"><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select></label>
         <label class="check"><input type="checkbox" id="c-post" checked> Post on the public order book, so anyone can take it</label>
@@ -98,7 +99,7 @@
 
     <div class="card" id="swaps-card">
       <div class="card-head"><h2>Your swaps</h2>
-        <div class="row tight"><button class="ghost small" id="b-backup-all">Download backup</button>
+        <div class="row tight"><button class="ghost small" id="b-notify" title="Get a notification from this browser when a swap needs you">Browser notifications: off</button><button class="ghost small" id="b-backup-all">Download backup</button>
           <label class="ghost small btn-file">Restore backup<input type="file" id="i-import" accept="application/json,.json" hidden></label></div>
       </div>
       <table class="swaps"><tbody id="swaps"></tbody></table>
@@ -132,6 +133,7 @@
         <div class="fields">
           <label><span>Receive address <em id="t-recv-chain"></em></span><input id="i-t-recv" autocomplete="off" spellcheck="false"></label>
           <label><span>Refund address <em id="t-refund-chain"></em></span><input id="i-t-refund" autocomplete="off" spellcheck="false"></label>
+          <label class="npub"><span>Notify me on Nostr <em>(optional, your npub)</em> <a href="notifications.html">How?</a></span><input id="i-t-npub" autocomplete="off" spellcheck="false" placeholder="npub1…"></label>
         </div>
         <p class="small muted" id="take-terms"></p>
       <label class="check ack" hidden><input type="checkbox" id="c-ack-take"> I have read the risks and terms on the start page and accept them. I swap at my own risk.</label>
