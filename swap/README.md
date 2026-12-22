@@ -10,16 +10,24 @@ Experimental: read [Risks](#risks) first.
 
 ## Protocol
 
-| | Maker (creates the offer) | Taker (accepts it) |
+Rules version 3 (offers made since 23 Dec 2026): **whoever pays in BTC goes first**, whether they made the
+offer or took it. That side is the *leader*: it holds the secret and locks first; the side paying in BTCQ is
+the *follower*.
+
+| | Leader (pays BTC) | Follower (pays BTCQ) |
 |---|---|---|
-| 1 | Creates secret `s`, `H = SHA256(s)`, fresh keys; publishes the **offer** (amounts, `H`, public keys), open for 1 to 7 days | Checks it; sends back the **accept** code (public keys, start time `t0`) |
-| 2 | Within 12 hours, locks coins in contract M (claim: taker + `s`; refund: maker after `t0 + 58 h`) | Waits for M to be confirmed (10 BTCQ / 2 BTC confirmations) |
-| 3 | | Locks coins in contract T (claim: maker + `s`; refund: taker after `t0 + 34 h`), only while more than 8 hours are left |
+| 1 | Creates secret `s`, `H = SHA256(s)`, fresh keys. In an offer to buy BTCQ, `H` is in the **offer**; in an offer to sell BTCQ, the taker puts `H` in its **accept** code | Agrees on the terms (offer and accept codes, start time `t0`) |
+| 2 | Locks BTC in contract M (claim: follower + `s`; refund: leader after `t0 + 37 h`) by `t0 + 14 h`. A taker who leads locks only after the maker's page has confirmed its acceptance on the offer board | Waits for M to be confirmed (2 BTC confirmations) |
+| 3 | Waits for T to be confirmed (10 to 60 BTCQ confirmations, by amount) | Locks BTCQ in contract T (claim: leader + `s`; refund: follower after `t0 + 25 h`) by `t0 + 17 h` |
 | 4 | Claims T, revealing `s`, only while more than 3 hours are left before T's refund | |
 | 5 | | Reads `s` from the chain and claims M |
 
+Offers made before (rules versions 1 and 2) keep their rules: the offer's maker leads, and in version 2
+its contracts refund after `t0 + 58 h` and `t0 + 34 h`. An offer to sell BTCQ that is not on the board
+still uses version 2.
+
 The maker does not need to be online when the offer is taken: their page applies the accept code
-the next time it is opened, and they have 12 hours to lock. While the page is open, it re-publishes
+the next time it is opened (within 12 hours), and the swap goes on from there. While the page is open, it re-publishes
 the offer every 5 minutes, so the order book shows the maker as online.
 
 Neither code contains a secret, so they can be sent over any channel.

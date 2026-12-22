@@ -198,3 +198,4 @@ button.wide{width:100%;justify-content:center;margin-top:16px;padding:14px;font-
 .guide code{background:var(--code);border:1px solid var(--rule);border-radius:6px;padding:1px 6px}
 .swaps.plain tr{cursor:default}.swaps.plain tr:hover td{background:none}
 .risks-lite ul{margin:6px 0 0;padding-left:20px;color:var(--soft);line-height:1.6}.risks-lite li{margin:8px 0}.risks-lite b{color:var(--ink)}
+.mt22{margin-top:22px}

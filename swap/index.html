@@ -109,9 +109,9 @@
     <div class="how">
       <h2>How it works</h2>
       <ol class="steps4">
-        <li><b>Agree</b><span>The maker creates an offer and sends the link. The taker accepts and sends back a short code.</span></li>
-        <li><b>Maker locks</b><span>The maker's coins go into a contract that only the taker can claim, with a secret only the maker knows.</span></li>
-        <li><b>Taker locks</b><span>Once that is confirmed, the taker's coins go into a matching contract on the other chain.</span></li>
+        <li><b>Agree</b><span>Someone posts an offer on the order book; someone else takes it. The two pages agree on the terms automatically.</span></li>
+        <li><b>The buyer pays first</b><span>Whoever pays in BTC locks first, in a contract only the other side can claim, with a secret only the payer knows.</span></li>
+        <li><b>The seller locks</b><span>Once that is confirmed, the BTCQ goes into a matching contract. Nobody can take the other side's coins without giving their own.</span></li>
         <li><b>Both claim</b><span>Claiming reveals the secret on chain, which lets the other side claim too. If anything stops, both get refunds.</span></li>
       </ol>
       <p class="small muted">Contracts: P2WSH with ECDSA on Bitcoin and P2QSH with ML-DSA-65 on BTCQ, built and signed in your browser with WebAssembly builds of the same libraries as Bitcoin Core and BTCQ Core. Bitcoin data from mempool.space; BTCQ data from electrum.btcquantumproof.com. <a href="https://github.com/btcqproof/website/tree/main/swap" target="_blank" rel="noopener">Source code</a> (MIT). Review and audits are welcome.</p>

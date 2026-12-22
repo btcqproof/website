@@ -19,13 +19,14 @@
 
 <main class="guide">
   <h1>Get notified when your offer is taken</h1>
-  <p class="lead">You don't have to watch the swap page. When someone accepts your offer, you have 12 hours to lock your coins. There are two ways to hear about it: notifications from your browser, or a private message on your phone through Nostr. You can use both.</p>
+  <p class="lead">You don't have to watch the swap page. When someone accepts your offer, your page has to act within hours: lock your BTC if you are buying, or confirm the buyer if you are selling (the buyer pays first). There are two ways to hear about it: notifications from your browser, or a private message on your phone through Nostr. You can use both.</p>
 
   <div class="card">
     <h2>What you are notified about</h2>
     <table class="swaps plain">
-      <tr><td><b>Your offer was accepted</b></td><td class="muted">Lock your coins within 12 hours.</td></tr>
-      <tr><td><b>The maker's coins are confirmed</b></td><td class="muted">If you took an offer: time to lock yours.</td></tr>
+      <tr><td><b>Your offer was accepted</b></td><td class="muted">Buying: lock your BTC within 14 hours. Selling: open the page within 12 hours so the buyer can pay.</td></tr>
+      <tr><td><b>The seller confirmed</b></td><td class="muted">If you took an offer to buy BTCQ: time to lock your BTC.</td></tr>
+      <tr><td><b>The other side's coins are confirmed</b></td><td class="muted">If you lock second: time to lock yours.</td></tr>
       <tr><td><b>The other side locked</b></td><td class="muted">Open the swap page so it can claim your coins.</td></tr>
       <tr><td><b>The other side claimed</b></td><td class="muted">Open the swap page to claim yours.</td></tr>
       <tr><td><b>Swap complete, refunded, cancelled</b></td><td class="muted">Browser notifications only.</td></tr>
@@ -62,7 +63,7 @@
       <li><b>Your npub is public.</b> It is part of your offer or acceptance, so anyone who sees the offer can see which Nostr account it belongs to. If you prefer, make a separate Nostr account just for swaps.</li>
       <li><b>A message only tells you to open the swap page.</b> It never contains your keys and never asks for anything. Always open <b>btcquantumproof.com/swap</b> yourself, in the browser where you made the swap. Ignore any message that points you to another site or asks for a seed, a key or a payment: it is not from the swap page.</li>
       <li><b>Notifications are a convenience, not a guarantee.</b> A relay can be down, or a phone can be silent. The deadlines are on the swap page; check it yourself before they run out.</li>
-      <li><b>The other side's page sends some of the messages.</b> For example, "the maker's coins are confirmed" is sent when the maker's page sees it. If their page is closed, the message comes when they open it again.</li>
+      <li><b>The other side's page sends some of the messages.</b> For example, "the other side's coins are confirmed" is sent when their page sees it. If their page is closed, the message comes when they open it again.</li>
     </ul>
   </div>
 

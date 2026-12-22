@@ -22,7 +22,21 @@ const COIN = 100000000n;
 // nobody has to be at the screen when a taker comes; every lock time grows by the same 10 hours. Offers may
 // stay open for up to 7 days. Offers without r use version 1.
 export const MAX_OFFER_TTL = 7 * 86400;
+// Rules version 3 (offers with r: 3): whoever pays in BTC holds the secret and locks first, whether they made the
+// offer or took it ("the buyer pays first"). The coins locked first are tied up for less time if the other side
+// never locks (37 hours instead of 58). leadLockBy: the first lock must be made by t0 + leadLockBy; the second by
+// Tt - takerLockCutoff. When the taker leads (an offer selling BTCQ), they lock only after the maker's page has
+// confirmed their acceptance on the offer board, so such offers must be on the board.
+export const RULES_V3 = {
+  mainnet: { acceptMaxAge: 12 * 3600, leadLockBy: 14 * 3600, takerLock: 25 * 3600, takerLockCutoff: 8 * 3600, makerLock: 37 * 3600,
+             makerClaimCutoff: 3 * 3600, offerTtl: MAX_OFFER_TTL, confs: { btc: 2, btcq: 10 } },
+  testnet: { acceptMaxAge: 3600, leadLockBy: 5400, takerLock: 3 * 3600, takerLockCutoff: 3600, makerLock: 5 * 3600,
+             makerClaimCutoff: 30 * 60, offerTtl: MAX_OFFER_TTL, confs: { btc: 1, btcq: 2 } },
+};
+// Does the offer's maker hold the secret and lock first? Always before version 3; in version 3, only if they pay in BTC.
+export const makerLeads = (g, rv) => rv !== 3 || g === 'btc';
 function rulesV(net, rv) {
+  if (rv === 3) return RULES_V3[net];
   const r = RULES[net];
   if (rv !== 2 || net !== 'mainnet') return rv === 2 ? { ...r, offerTtl: MAX_OFFER_TTL } : r;
   const more = 10 * 3600;
@@ -43,14 +57,14 @@ const isSats = x => typeof x === 'string' && /^[1-9][0-9]{0,15}$/.test(x) && Big
 const isHex = (x, n) => typeof x === 'string' && new RegExp(`^[0-9a-f]{${n}}$`).test(x);
 export function checkOffer(o, nowS) {
   const ok = isHex(o.id, 16) && ['btc', 'btcq'].includes(o.g) && ['mainnet', 'testnet'].includes(o.n) && isSats(o.ab) && isSats(o.aq)
-    && isHex(o.h, 64) && typeof o.mb === 'string' && /^0[23][0-9a-f]{64}$/.test(o.mb) && isHex(o.mq, 64)
-    && isInt(o.x, 0, nowS + MAX_OFFER_TTL + 3600) && (o.r === undefined || o.r === 2) && (o.p === undefined || o.p === 0 || o.p === 1)
+    && (makerLeads(o.g, o.r) ? isHex(o.h, 64) : o.h === undefined && o.p === 1) && typeof o.mb === 'string' && /^0[23][0-9a-f]{64}$/.test(o.mb) && isHex(o.mq, 64)
+    && isInt(o.x, 0, nowS + MAX_OFFER_TTL + 3600) && (o.r === undefined || o.r === 2 || o.r === 3) && (o.p === undefined || o.p === 0 || o.p === 1)
     && (o.p === 1 ? (o.np === undefined || isHex(o.np, 64)) : o.np === undefined) && (o.nn === undefined || isHex(o.nn, 64));
   if (!ok) throw new Error('This offer is not valid.');
   return o;
 }
 export function checkAccept(a) {
-  const ok = isHex(a.id, 16) && isInt(a.t0, 1700000000, 4000000000) && typeof a.tb === 'string' && /^0[23][0-9a-f]{64}$/.test(a.tb) && isHex(a.tq, 64) && (a.tn === undefined || isHex(a.tn, 64));
+  const ok = isHex(a.id, 16) && isInt(a.t0, 1700000000, 4000000000) && typeof a.tb === 'string' && /^0[23][0-9a-f]{64}$/.test(a.tb) && isHex(a.tq, 64) && (a.h === undefined || isHex(a.h, 64)) && (a.tn === undefined || isHex(a.tn, 64));
   if (!ok) throw new Error('This accept code is not valid.');
   return a;
 }
