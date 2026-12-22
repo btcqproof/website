@@ -1,5 +1,12 @@
 // BTCQ web wallet UI. MIT licence.
 import * as B from './btcq.js';
+// Refuse to run inside a frame on another site (clickjacking): the page then shows only a link to itself.
+if (window.top !== window.self) {
+  document.documentElement.innerHTML = '';
+  const a = document.createElement('a'); a.href = location.href; a.target = '_top'; a.textContent = 'Open this page directly';
+  document.body ? document.body.append(a) : document.documentElement.append(a);
+  throw new Error('framed');
+}
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -147,7 +154,7 @@ async function connect() {
   state.height = tip.height; $('height').textContent = tip.height;
   try {
     const relay = await client.req('blockchain.relayfee'), est = await client.req('blockchain.estimatefee', [2]);
-    $('i-fee').value = Math.max(1, Math.ceil(Math.max(relay, est) * 1e5));
+    state.feeEst = Math.max(1, Math.ceil(Math.max(relay, est) * 1e5)); $('i-fee').value = state.feeEst;
   } catch (e) {}
   await sync();
 }
@@ -282,6 +289,11 @@ $('b-review').onclick = async () => {
     $('r-to').textContent = s.to; $('r-amt').textContent = B.formatAmount(s.value);
     $('r-fee').textContent = B.formatAmount(est.fee); $('r-size').textContent = '(' + est.vsize + ' vB, ' + est.inputs + ' input' + (est.inputs > 1 ? 's' : '') + ')';
     $('r-total').textContent = B.formatAmount(s.value + est.fee);
+    // warn about a fee that is large next to the amount, or a fee rate far above the network's estimate
+    const warn = [];
+    if (est.fee * 10n > s.value) warn.push('The fee is more than 10% of the amount.');
+    if (s.feerate > 10 * (state.feeEst || 1) && s.feerate > 20) warn.push(`The fee rate (${s.feerate} sat/vB) is much higher than the network needs now (about ${state.feeEst || 1} sat/vB).`);
+    err('r-warn', warn.join(' '));
     $('i-sendpw').value = ''; $('review').hidden = false; $('i-sendpw').focus();
   } catch (e) { err('send-err', e.message); }
 };
@@ -294,7 +306,9 @@ $('b-send').onclick = async () => {
     const r = await B.buildTx(wallet, state.utxos, [{ script: draft.script, value: draft.value }], await wallet.key(1, state.used[1]), draft.feerate, state.height);
     if (r.fee !== draft.fee) throw new Error('The fee changed; review the payment again.');
     busy(btn, true, 'Sending…');
-    const txid = await client.req('blockchain.transaction.broadcast', [r.raw]);
+    const got = await client.req('blockchain.transaction.broadcast', [r.raw]);
+    const txid = r.txid; // the id computed here, not the server's answer
+    if (got !== txid) console.warn('server returned a different txid', got);
     $('review').hidden = true; $('i-to').value = ''; $('i-amt').value = ''; draft = null;
     const ok = $('send-ok'); ok.replaceChildren('Sent. Transaction ');
     const l = document.createElement('a'); l.href = net.explorer + '/tx/' + txid; l.target = '_blank'; l.rel = 'noopener';

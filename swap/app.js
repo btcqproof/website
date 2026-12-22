@@ -3,6 +3,13 @@ import * as Q from '../wallet/btcq.js';
 import * as B from './btc.js';
 import * as S from './htlc.js';
 import * as N from './nostr.js';
+// Refuse to run inside a frame on another site (clickjacking): the page then shows only a link to itself.
+if (window.top !== window.self) {
+  document.documentElement.innerHTML = '';
+  const a = document.createElement('a'); a.href = location.href; a.target = '_top'; a.textContent = 'Open this page directly';
+  document.body ? document.body.append(a) : document.documentElement.append(a);
+  throw new Error('framed');
+}
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);

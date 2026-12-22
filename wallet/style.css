@@ -62,3 +62,4 @@ details{margin-top:12px;color:var(--soft);font-size:14px}
 .hist a{word-break:break-all}
 .foot{text-align:center;padding:18px;border-top:1px solid var(--rule)}
 .foot a{color:var(--soft)}
+.warnbox{background:#2c2410;border:1px solid #5d4a1a;color:#f3dca8;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 0}
