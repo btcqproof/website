@@ -18,8 +18,18 @@ export const RULES = {
 // needed to undo them), and the lock times grow with the extra waiting time. Both sides compute
 // this from the agreed amounts, so they always agree on the contracts.
 const COIN = 100000000n;
-export function rulesFor(net, amounts) {
-  const r = RULES[net]; if (net !== 'mainnet') return r;
+// Rules version 2 (offers with r: 2): the maker has 12 hours, not 2, to lock after an offer is accepted, so
+// nobody has to be at the screen when a taker comes; every lock time grows by the same 10 hours. Offers may
+// stay open for up to 7 days. Offers without r use version 1.
+export const MAX_OFFER_TTL = 7 * 86400;
+function rulesV(net, rv) {
+  const r = RULES[net];
+  if (rv !== 2 || net !== 'mainnet') return rv === 2 ? { ...r, offerTtl: MAX_OFFER_TTL } : r;
+  const more = 10 * 3600;
+  return { ...r, acceptMaxAge: 12 * 3600, makerLock: r.makerLock + more, takerLock: r.takerLock + more, offerTtl: MAX_OFFER_TTL };
+}
+export function rulesFor(net, amounts, rv = 1) {
+  const r = rulesV(net, rv); if (net !== 'mainnet') return r;
   const q = BigInt(amounts.btcq) / COIN;
   const cq = q <= 250n ? 10 : q <= 1000n ? 20 : q <= 5000n ? 40 : 60;
   const extra = (cq - 10) * 20 * 60; // twice the nominal 10-minute block time per extra block
@@ -34,7 +44,7 @@ const isHex = (x, n) => typeof x === 'string' && new RegExp(`^[0-9a-f]{${n}}$`).
 export function checkOffer(o, nowS) {
   const ok = isHex(o.id, 16) && ['btc', 'btcq'].includes(o.g) && ['mainnet', 'testnet'].includes(o.n) && isSats(o.ab) && isSats(o.aq)
     && isHex(o.h, 64) && typeof o.mb === 'string' && /^0[23][0-9a-f]{64}$/.test(o.mb) && isHex(o.mq, 64)
-    && isInt(o.x, 0, nowS + RULES[o.n].offerTtl + 3600) && (o.p === undefined || o.p === 0 || o.p === 1)
+    && isInt(o.x, 0, nowS + MAX_OFFER_TTL + 3600) && (o.r === undefined || o.r === 2) && (o.p === undefined || o.p === 0 || o.p === 1)
     && (o.p === 1 ? (o.np === undefined || isHex(o.np, 64)) : o.np === undefined);
   if (!ok) throw new Error('This offer is not valid.');
   return o;

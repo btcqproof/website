@@ -12,11 +12,15 @@ Experimental: read [Risks](#risks) first.
 
 | | Maker (creates the offer) | Taker (accepts it) |
 |---|---|---|
-| 1 | Creates secret `s`, `H = SHA256(s)`, fresh keys; sends the **offer** (amounts, `H`, public keys) | Checks it; sends back the **accept** code (public keys, start time `t0`) |
-| 2 | Locks coins in contract M (claim: taker + `s`; refund: maker after `t0 + 48 h`) | Waits for M to be confirmed (10 BTCQ / 2 BTC confirmations) |
-| 3 | | Locks coins in contract T (claim: maker + `s`; refund: taker after `t0 + 24 h`), only while more than 8 hours are left |
+| 1 | Creates secret `s`, `H = SHA256(s)`, fresh keys; publishes the **offer** (amounts, `H`, public keys), open for 1 to 7 days | Checks it; sends back the **accept** code (public keys, start time `t0`) |
+| 2 | Within 12 hours, locks coins in contract M (claim: taker + `s`; refund: maker after `t0 + 58 h`) | Waits for M to be confirmed (10 BTCQ / 2 BTC confirmations) |
+| 3 | | Locks coins in contract T (claim: maker + `s`; refund: taker after `t0 + 34 h`), only while more than 8 hours are left |
 | 4 | Claims T, revealing `s`, only while more than 3 hours are left before T's refund | |
 | 5 | | Reads `s` from the chain and claims M |
+
+The maker does not need to be online when the offer is taken: their page applies the accept code
+the next time it is opened, and they have 12 hours to lock. While the page is open, it re-publishes
+the offer every 5 minutes, so the order book shows the maker as online.
 
 Neither code contains a secret, so they can be sent over any channel.
 

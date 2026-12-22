@@ -17,7 +17,8 @@ const NET = params.get('net') === 'testnet' ? 'testnet' : 'mainnet';
 const R = S.RULES[NET];
 // rules of one swap (or offer): BTCQ confirmations and lock times grow with the amount on mainnet
 if (NET === 'mainnet') document.querySelectorAll('.ack').forEach(e => { e.hidden = false; });
-const rs = x => S.rulesFor(NET, x.amounts || { btc: x.ab, btcq: x.aq });
+const rs = x => S.rulesFor(NET, x.amounts || { btc: x.ab, btcq: x.aq }, x.rv || x.r || 1);
+const RV = 2; // rules version of offers made now
 const STORE = 'btcq-swaps-' + NET;
 const POLL_MS = 20000;
 const QNET = Q.NETWORKS[NET], BNET = B.BTC_NETWORKS[NET];
@@ -89,7 +90,8 @@ function setDirection() {
   $('recv-chain').textContent = `(${NAME[get]}, where you receive)`; $('refund-chain').textContent = `(${NAME[giveChain]}, only used if the swap is cancelled)`;
   $('i-recv').placeholder = get === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1… or 1… or 3…') : QNET.hrp + '1z…';
   $('i-refund').placeholder = giveChain === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1… or 1… or 3…') : QNET.hrp + '1z…';
-  $('new-terms').textContent = `You lock first. If the other side does not lock in time, or the swap stops, your ${UNIT[giveChain]} come back to your refund address after ${R.makerLock / 3600} hours (longer for large amounts, which wait for more BTCQ confirmations).`;
+  const r2 = S.rulesFor(NET, { btc: '1', btcq: '1' }, RV);
+  $('new-terms').textContent = `When someone takes your offer, you have ${r2.acceptMaxAge / 3600} hours to lock your ${UNIT[giveChain]}; you do not need to be online when they take it. If the other side does not lock in time, or the swap stops, your coins come back to your refund address after ${r2.makerLock / 3600} hours (longer for large amounts, which wait for more BTCQ confirmations).`;
   updateRate();
 }
 function updateRate() {
@@ -127,12 +129,12 @@ $('b-create').onclick = async () => {
     if (!(await scriptFor(get, recv))) throw new Error(`Enter a valid ${NAME[get]} receive address.`);
     if (!(await scriptFor(giveChain, refund))) throw new Error(`Enter a valid ${NAME[giveChain]} refund address.`);
     const keys = await S.newKeys(), sec = await S.newSecret();
-    const s = { id: Q.hex(Q.randomBytes(8)), v: S.PROTOCOL_VERSION, net: NET, role: 'maker', created: now(), expires: now() + R.offerTtl,
+    const s = { id: Q.hex(Q.randomBytes(8)), v: S.PROTOCOL_VERSION, rv: RV, net: NET, role: 'maker', created: now(), expires: now() + Number($('i-ttl').value) * 86400,
       makerGives: giveChain, amounts: { [giveChain]: gv.toString(), [get]: rv.toString() }, H: sec.H, secret: sec.secret,
       my: keys, maker: keys.pub, taker: null, recv, refund, st: {} };
     if ($('c-post').checked) s.nostr = { sk: N.newNostrKey() };
     s.offerCode = await S.encodeCode('offer', { v: S.PROTOCOL_VERSION, n: NET, id: s.id, g: giveChain, ab: s.amounts.btc, aq: s.amounts.btcq,
-      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, ...(s.nostr ? { p: 1, np: N.pubkeyOf(s.nostr.sk) } : { p: 0 }) });
+      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, r: RV, ...(s.nostr ? { p: 1, np: N.pubkeyOf(s.nostr.sk) } : { p: 0 }) });
     log(s, 'Offer created'); swaps.unshift(s); save();
     if (s.nostr) { await publishOffer(s, 'open'); log(s, 'Offer posted on the public board'); save(); listenForAccepts(); }
     openSwap(s.id);
@@ -169,7 +171,8 @@ function showOffer(o) {
   $('t-recv-chain').textContent = `(${NAME[get]}, where you receive)`; $('t-refund-chain').textContent = `(${NAME[give]}, only used if the swap is cancelled)`;
   $('i-t-recv').placeholder = get === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1…') : QNET.hrp + '1z…';
   $('i-t-refund').placeholder = give === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1…') : QNET.hrp + '1z…';
-  $('take-terms').textContent = `The other side locks first; you only lock after their ${UNIT[get]} are confirmed on chain. If the swap stops after you lock, your ${UNIT[give]} come back to your refund address after ${Math.round(rs(o).takerLock / 3600)} hours.`;
+  const bk = board.get(o.id), r1 = rs(o);
+  $('take-terms').textContent = (bk ? `${presence(bk)}. ` + (seenAgo(bk) < ONLINE_FOR ? '' : `If you accept, the swap starts when they come back: they have ${r1.acceptMaxAge / 3600} hours to lock, and you lose nothing while you wait. `) : '') + `The other side locks first; you only lock after their ${UNIT[get]} are confirmed on chain. If the swap stops after you lock, your ${UNIT[give]} come back to your refund address after ${Math.round(rs(o).takerLock / 3600)} hours.`;
   err('take-err2'); $('take-paste').hidden = true; $('take-offer').hidden = false; show('take');
 }
 $('b-take-cancel').onclick = () => { pendingOffer = null; goHome(); };
@@ -187,7 +190,7 @@ $('b-accept').onclick = async () => {
     if (!(await scriptFor(get, recv))) throw new Error(`Enter a valid ${NAME[get]} receive address.`);
     if (!(await scriptFor(give, refund))) throw new Error(`Enter a valid ${NAME[give]} refund address.`);
     const keys = await S.newKeys(), t0 = now();
-    const s = { id: o.id, v: S.PROTOCOL_VERSION, net: NET, role: 'taker', created: now(), expires: o.x, makerGives: o.g,
+    const s = { id: o.id, v: S.PROTOCOL_VERSION, rv: o.r || 1, net: NET, role: 'taker', created: now(), expires: o.x, makerGives: o.g,
       amounts: { btc: o.ab, btcq: o.aq }, H: o.h, my: keys, maker: { btc: o.mb, btcq: o.mq }, taker: keys.pub,
       t0, Tm: t0 + rs(o).makerLock, Tt: t0 + rs(o).takerLock, recv, refund, st: {} };
     s.acceptCode = await S.encodeCode('accept', { v: S.PROTOCOL_VERSION, id: s.id, t0, tb: keys.pub.btc, tq: keys.pub.btcq });
@@ -302,6 +305,9 @@ function phaseOf(s, o) {
   // cancelled before the maker locked: nothing to do (if coins were locked anyway, the normal phases continue, refunds included)
   const offerCancelled = s.cancelled || (s.role === 'taker' && board.get(s.id)?.info.status === 'cancelled');
   if (offerCancelled && !o.maker) return 'cancelled';
+  // the maker started the swap with another taker's acceptance
+  const bk = s.role === 'taker' && board.get(s.id);
+  if (bk && bk.info.status === 'taken' && bk.info.tq && bk.info.tq !== s.taker.btcq && !o.maker) return 'taken-by-other';
   const m = o.maker, t = o.taker, needM = rs(s).confs[mc], needT = rs(s).confs[tc];
   if (s.role === 'maker' && t && t.spendKind === 'claim') return 'complete';
   if (s.role === 'taker' && m && m.spendKind === 'claim') return 'complete';
@@ -316,7 +322,7 @@ function phaseOf(s, o) {
   return 'await-taker-claim';
 }
 const STATUS = {
-  'await-accept': ['Waiting for the taker', ''], 'expired': ['Expired', 'warn'], 'cancelled': ['Cancelled', 'warn'], 'loading': ['Checking…', ''],
+  'await-accept': ['Waiting for the taker', ''], 'expired': ['Expired', 'warn'], 'cancelled': ['Cancelled', 'warn'], 'taken-by-other': ['Taken by someone else', 'warn'], 'loading': ['Checking…', ''],
   'await-maker-lock': ['Maker locking', ''], 'maker-lock-confirming': ['Confirming', ''], 'await-taker-lock': ['Taker locking', ''],
   'taker-too-late': ['Too late to lock', 'warn'], 'taker-lock-confirming': ['Confirming', ''], 'await-maker-claim': ['Claiming', ''],
   'await-taker-claim': ['Claiming', ''], 'complete': ['Complete', 'done'], 'refunded': ['Refunded', 'warn'], 'refund-wait': ['Refund pending', 'warn'],
@@ -378,8 +384,13 @@ function nextStep(s, phase, o) {
           e.hidden = true; try { await applyAccept(s, inp.value); renderSwap(); pollOne(s); } catch (x) { e.textContent = x.message; e.hidden = false; }
         } }, 'Continue')),
         h('p', { class: 'small muted' }, `The offer is valid until ${when(s.expires)}.`),
-        h('div', { class: 'row' }, h('button', { class: 'ghost danger', onclick: () => cancelOffer(s) }, 'Cancel offer')));
+        h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => extendOffer(s, 3) }, 'Extend to 3 days from now'),
+          h('button', { class: 'ghost', onclick: () => extendOffer(s, 7) }, 'Extend to 7 days'),
+          h('button', { class: 'ghost danger', onclick: () => cancelOffer(s) }, 'Cancel offer')),
+        h('p', { class: 'small muted' }, s.nostr ? `While this page is open, the order book shows you as online. You do not need to stay: when someone takes the offer, you have ${rs(s).acceptMaxAge / 3600} hours to lock.` : ''));
     }
+    case 'taken-by-other':
+      return card('Not started', 'Someone else took this offer first', h('p', { class: 'muted' }, 'The maker started the swap with another acceptance, so yours will not start. You did not lock anything and lose nothing. You can delete it from this browser.'));
     case 'cancelled':
       return card('Cancelled', 'This offer was cancelled', h('p', { class: 'muted' }, s.role === 'maker'
         ? 'It is off the order book and no coins were locked. You can delete it from this browser.'
@@ -393,7 +404,7 @@ function nextStep(s, phase, o) {
         h('div', { class: 'row' }, h('button', { class: 'ghost danger', onclick: () => cancelOffer(s) }, 'Cancel instead (before you pay)')));
       return card('Step 2 · waiting', s.sentAccept ? 'Accepted: waiting for the maker' : 'Send your accept code to the maker',
         h('p', { class: 'muted' }, s.sentAccept ? 'Your acceptance was sent to the maker automatically over the offer board. If they do not react, you can also send them this code:' : 'Send this code back to the person who made the offer. Then they lock their coins first.'),
-        copyRow(s.acceptCode), waiting(`Waiting for the maker to lock ${fmt(s.amounts[mc], mc)}…`));
+        copyRow(s.acceptCode), waiting(`Waiting for the maker to lock ${fmt(s.amounts[mc], mc)}. They have until ${when(s.t0 + rs(s).acceptMaxAge)}; you lose nothing while you wait.`));
     case 'maker-lock-confirming': {
       const m = lockOf('maker');
       return card('Step 2 · confirming', me === 'maker' ? 'Your coins are locked' : 'The maker locked their coins',
@@ -573,9 +584,26 @@ $('i-import').onchange = async e => {
 async function publishOffer(s, status) {
   const give = s.makerGives;
   pool.publish(await N.signEvent(s.nostr.sk, N.KIND, [['d', 'offer:' + s.id], ['t', TOPIC], ['expiration', String(s.expires)]],
-    JSON.stringify({ code: s.offerCode, status, give, btc: s.amounts.btc, btcq: s.amounts.btcq, expires: s.expires })));
+    JSON.stringify({ code: s.offerCode, status, give, btc: s.amounts.btc, btcq: s.amounts.btcq, expires: s.expires,
+      ...(status === 'taken' && s.taker ? { tq: s.taker.btcq } : {}) })));
 }
 const board = new Map(); // offer id -> {e, o, info}
+// While a maker's page is open, their open offers are re-published every few minutes: the time of the last
+// one tells takers whether the maker is online now.
+const HEARTBEAT_MS = 5 * 60 * 1000, ONLINE_FOR = 12 * 60;
+async function heartbeat() {
+  for (const s of swaps) if (s.role === 'maker' && s.nostr && !s.taker && !s.cancelled && s.expires > now()) await publishOffer(s, 'open');
+}
+const seenAgo = b => now() - b.e.created_at;
+const presence = b => seenAgo(b) < ONLINE_FOR ? 'Maker online now' : `Maker offline, last seen ${dur(seenAgo(b))} ago`;
+async function extendOffer(s, days) {
+  const o = await S.decodeCode(s.offerCode, 'offer'); delete o.k;
+  s.expires = o.x = Math.min(now() + days * 86400, now() + S.MAX_OFFER_TTL);
+  s.offerCode = await S.encodeCode('offer', o);
+  log(s, `Offer extended until ${when(s.expires)}`); save();
+  if (s.nostr) await publishOffer(s, 'open');
+  listenForAccepts(); renderSwap(); renderBoard();
+}
 async function onBoardEvent(e) {
   if (!(N.tag(e, 'd') || '').startsWith('offer:')) return;
   const id = N.tag(e, 'd').slice(6), prev = board.get(id);
@@ -586,7 +614,9 @@ async function onBoardEvent(e) {
   // only the maker's key may publish or change an offer: it is named in the signed offer code. Offers made before
   // that (no key in the code, all expiring by 23 Dec 2026, 10:00 UTC) stay bound to the first key seen for them.
   if (o.np ? e.pubkey !== o.np : (o.x > 1798020000 || (prev && prev.e.pubkey !== e.pubkey))) return;
-  board.set(id, { e, id, info: { status: info.status, code: info.code, give: o.g, btc: o.ab, btcq: o.aq, expires: o.x } }); renderBoard();
+  board.set(id, { e, id, info: { status: info.status, code: info.code, give: o.g, btc: o.ab, btcq: o.aq, expires: o.x,
+    tq: typeof info.tq === 'string' && /^[0-9a-f]{64}$/.test(info.tq) ? info.tq : null } }); renderBoard();
+  const mine = byId(id); if (mine && mine.role === 'taker' && current === id && !$('v-swap').hidden) renderSwap();
   // the offer on screen was cancelled or taken meanwhile
   if (pendingOffer && pendingOffer.id === id && info.status !== 'open' && !$('v-take').hidden)
     err('take-err2', info.status === 'cancelled' ? 'The maker cancelled this offer.' : 'Someone else has already taken this offer.');
@@ -603,8 +633,9 @@ function renderBoard() {
   const max = Math.max(1, ...rows.map(b => Number(b.info.btcq)));
   const line = (b, side) => {
     const mine = byId(b.id);
-    const r = h('div', { class: 'orow ' + side, title: `Expires in ${dur(b.info.expires - now())}`, onclick: mine ? null : () => takeFromBook(b) },
-      h('span', { class: 'px' }, rate(b).toFixed(8)), h('span', {}, Q.formatAmount(BigInt(b.info.btcq))), h('span', { class: 'muted' }, Q.formatAmount(BigInt(b.info.btc))),
+    const on = seenAgo(b) < ONLINE_FOR;
+    const r = h('div', { class: 'orow ' + side + (on ? '' : ' off'), title: `${presence(b)} · expires in ${dur(b.info.expires - now())}`, onclick: mine ? null : () => takeFromBook(b) },
+      h('span', { class: 'px' }, h('i', { class: 'pres' + (on ? ' on' : '') }), rate(b).toFixed(8)), h('span', {}, Q.formatAmount(BigInt(b.info.btcq))), h('span', { class: 'muted' }, Q.formatAmount(BigInt(b.info.btc))),
       mine ? h('span', { class: 'tag' }, mine.role === 'maker' ? 'yours' : 'taken') : h('button', { class: 'small ' + side }, side === 'ask' ? 'Buy' : 'Sell'));
     r.style.setProperty('--d', (Number(b.info.btcq) / max * 100).toFixed(1) + '%');
     return r;
@@ -654,7 +685,8 @@ async function init() {
   load(); await route();
   window.addEventListener('hashchange', () => { if (location.hash.slice(1).startsWith('o=')) route(); });
   updateTips(); setInterval(updateTips, 60000);
-  pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC], since: now() - R.offerTtl }], onBoardEvent);
+  pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC], since: now() - S.MAX_OFFER_TTL }], onBoardEvent);
+  heartbeat(); setInterval(heartbeat, HEARTBEAT_MS);
   listenForAccepts(); setInterval(() => { listenForAccepts(); renderBoard(); }, 30000);
   pollAll(); setInterval(pollAll, POLL_MS);
   setInterval(() => { if (current && !$('v-swap').hidden) renderSwap(); }, 30000);

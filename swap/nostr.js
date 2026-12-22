@@ -9,8 +9,11 @@ const te = new TextEncoder();
 
 export function newNostrKey() { return hex(B.newSecretKey()); }
 export function pubkeyOf(skHex) { return hex(B.schnorrPublicKey(unhex(skHex))); }
+// A replaceable event only replaces an older one, so two events from one key never share a second.
+const lastTs = new Map();
 export async function signEvent(skHex, kind, tags, content) {
-  const sk = unhex(skHex), pubkey = hex(B.schnorrPublicKey(sk)), created_at = Math.floor(Date.now() / 1000);
+  const sk = unhex(skHex), pubkey = hex(B.schnorrPublicKey(sk));
+  const created_at = Math.max(Math.floor(Date.now() / 1000), (lastTs.get(pubkey) || 0) + 1); lastTs.set(pubkey, created_at);
   const id = hex(await sha256(te.encode(JSON.stringify([0, pubkey, created_at, kind, tags, content]))));
   return { id, pubkey, created_at, kind, tags, content, sig: hex(B.schnorrSign(sk, unhex(id))) };
 }

@@ -180,3 +180,9 @@ button.wide{width:100%;justify-content:center;margin-top:16px;padding:14px;font-
 .sitenav a{color:var(--soft);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
 .sitenav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 @media (max-width:640px){.sitenav{margin-left:0}.sitenav a:not(:first-child){display:none}.conns{gap:8px}}
+
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px;color:var(--soft)}
+.ttl select{font:inherit;font-size:15px;padding:8px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.pres{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4b5f55;margin-right:8px;vertical-align:middle}
+.pres.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+.orow.off{opacity:.6}
