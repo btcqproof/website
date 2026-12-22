@@ -176,3 +176,7 @@ button.wide{width:100%;justify-content:center;margin-top:16px;padding:14px;font-
 .spread{text-align:center;font-size:12px;color:var(--dim);padding:8px;border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule);margin:4px 0}
 .book .empty{text-align:center;padding:40px 10px}
 #swaps-card{margin-top:4px}
+.sitenav{display:flex;gap:4px;margin-left:18px}
+.sitenav a{color:var(--soft);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
+.sitenav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+@media (max-width:640px){.sitenav{margin-left:0}.sitenav a:not(:first-child){display:none}.conns{gap:8px}}

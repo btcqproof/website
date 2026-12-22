@@ -611,6 +611,7 @@ async function route() {
 }
 async function init() {
   $('net').textContent = NET; if (NET === 'testnet') $('net').classList.add('test');
+  if (NET === 'testnet') { $('a-wallet').href = '../wallet/?net=testnet'; $('a-explorer').href = 'https://testnet.btcquantumproof.com/'; }
   $('a-net-switch').textContent = NET === 'testnet' ? 'Mainnet' : 'Testnet'; $('a-net-switch').href = NET === 'testnet' ? './' : '?net=testnet';
   await Promise.all([Q.loadMLDSA('../wallet/mldsa65.wasm'), B.loadSecp('secp256k1.wasm')]);
   load(); await route();
