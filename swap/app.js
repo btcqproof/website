@@ -582,7 +582,10 @@ async function onBoardEvent(e) {
   if (prev && prev.e.created_at >= e.created_at) return;
   let info, o; try { info = JSON.parse(e.content); o = S.checkOffer(await S.decodeCode(info.code, 'offer'), now()); } catch (x) { return; }
   if (!['open', 'taken', 'cancelled'].includes(info.status)) return;
-  if (o.id !== id || o.n !== NET || o.p !== 1 || e.pubkey !== o.np) return; // only the maker's key, named in the signed offer
+  if (o.id !== id || o.n !== NET || o.p !== 1) return;
+  // only the maker's key may publish or change an offer: it is named in the signed offer code. Offers made before
+  // that (no key in the code, all expiring by 23 Dec 2026, 10:00 UTC) stay bound to the first key seen for them.
+  if (o.np ? e.pubkey !== o.np : (o.x > 1798020000 || (prev && prev.e.pubkey !== e.pubkey))) return;
   board.set(id, { e, id, info: { status: info.status, code: info.code, give: o.g, btc: o.ab, btcq: o.aq, expires: o.x } }); renderBoard();
   // the offer on screen was cancelled or taken meanwhile
   if (pendingOffer && pendingOffer.id === id && info.status !== 'open' && !$('v-take').hidden)

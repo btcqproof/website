@@ -35,7 +35,7 @@ export function checkOffer(o, nowS) {
   const ok = isHex(o.id, 16) && ['btc', 'btcq'].includes(o.g) && ['mainnet', 'testnet'].includes(o.n) && isSats(o.ab) && isSats(o.aq)
     && isHex(o.h, 64) && typeof o.mb === 'string' && /^0[23][0-9a-f]{64}$/.test(o.mb) && isHex(o.mq, 64)
     && isInt(o.x, 0, nowS + RULES[o.n].offerTtl + 3600) && (o.p === undefined || o.p === 0 || o.p === 1)
-    && (o.p === 1 ? isHex(o.np, 64) : o.np === undefined);
+    && (o.p === 1 ? (o.np === undefined || isHex(o.np, 64)) : o.np === undefined);
   if (!ok) throw new Error('This offer is not valid.');
   return o;
 }
