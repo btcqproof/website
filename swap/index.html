@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss://electrum.btcquantumproof.com:50004 wss://electrum.btcquantumproof.com:51004 https://mempool.space https://blockstream.info wss://relay.damus.io wss://nos.lol wss://relay.primal.net; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>BTCQ Swap: atomic swaps between Bitcoin and BTCQ</title>
+<meta name="description" content="Swap BTC and BTCQ directly with another person, with no exchange and no custodian: hash time-locked contracts on both chains, run entirely in your browser.">
+<meta property="og:title" content="BTCQ Swap: trustless BTC ⇄ BTCQ atomic swaps">
+<meta property="og:description" content="Peer-to-peer swaps between Bitcoin and post-quantum BTCQ. No exchange, no custodian, open source.">
+<meta property="og:image" content="https://btcquantumproof.com/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../wallet/qrcode.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" id="home-link">
+    <img src="../favicon.svg" alt="" width="30" height="30">
+    <span>BTCQ <b>Swap</b></span>
+  </a>
+  <span id="net" class="badge"></span>
+  <div class="conns">
+    <span class="conn" id="conn-btc" title="Bitcoin server"><i></i>BTC</span>
+    <span class="conn" id="conn-btcq" title="BTCQ server"><i></i>BTCQ</span>
+  </div>
+</header>
+
+<main id="main">
+  <section id="v-loading" class="view"><div class="card"><p class="muted">Loading…</p></div></section>
+
+  <!-- home -->
+  <section id="v-home" class="view" hidden>
+    <div class="hero">
+      <h1>Swap <span class="c-btc">BTC</span> <span class="arrows">⇄</span> <span class="c-q">BTCQ</span>, peer to peer</h1>
+      <p class="lead">Trade directly with another person. Both sides lock their coins in on-chain contracts built so that one side can only take the other's coins by releasing their own. No exchange, no custodian, no account. Experimental: read the risks below first.</p>
+    </div>
+    <div class="card risks" id="risks">
+      <h2>Read before you swap</h2>
+      <ul>
+        <li><b>Experimental software, provided "as is", without any warranty</b> (MIT licence). It has not been audited; review and audits are welcome. Use it at your own risk, and only with amounts you can afford to lose.</li>
+        <li><b>Chain reorganizations.</b> BTCQ is a young chain with a small hash rate. Someone who controls or rents more hash rate than the rest of the network, or a large pool that merge-mines BTCQ, can rewrite recent BTCQ blocks and take back coins after a swap has finished. The tool waits for 10 to 60 BTCQ confirmations, depending on the amount; this makes such an attack harder and more expensive, but does not make it impossible.</li>
+        <li><b>Servers.</b> The page reads the BTCQ chain from electrum.btcquantumproof.com and the Bitcoin chain from mempool.space and blockstream.info. A fault or an attack on a server can show wrong data. Bitcoin locks are checked with both Bitcoin servers before you act.</li>
+        <li><b>Your keys, your responsibility.</b> The keys and the secret exist only in this browser and in the backup file you download. If both are lost before a swap is finished, nobody can recover the coins.</li>
+        <li><b>Not a service.</b> The BTCQ developers are not a party to any swap. They do not match orders, hold coins, charge fees, set prices or see your swaps. Offers on the board are posted by users and are not checked. You choose the other person and the terms, and you are responsible for them, including taxes and the laws that apply to you.</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <button class="action" id="b-new">
+        <span class="ico">＋</span>
+        <b>Create an offer</b>
+        <span>Set the amounts, then send the offer link to the other person.</span>
+      </button>
+      <button class="action" id="b-take">
+        <span class="ico">⇣</span>
+        <b>Take an offer</b>
+        <span>Open an offer link, or paste the code you received.</span>
+      </button>
+    </div>
+
+
+    <div class="card" id="board-card">
+      <div class="card-head"><h2>Open offers</h2><span class="small muted" id="board-status">Connecting to the offer board…</span></div>
+      <table class="swaps board"><tbody id="board"></tbody></table>
+      <p id="board-empty" class="muted small">No open offers right now. Create one: it appears here for everyone.</p>
+      <p class="small dim">Offers are posted by users on Nostr relays, not by BTCQ. Check the amounts before you take one; you always lock second, after the other side's coins are confirmed.</p>
+    </div>
+
+    <div class="card" id="swaps-card">
+      <div class="card-head"><h2>Your swaps</h2>
+        <div class="row tight"><button class="ghost small" id="b-backup-all">Download backup</button>
+          <label class="ghost small btn-file">Restore backup<input type="file" id="i-import" accept="application/json,.json" hidden></label></div>
+      </div>
+      <table class="swaps"><tbody id="swaps"></tbody></table>
+      <p id="swaps-empty" class="muted small">No swaps in this browser yet.</p>
+    </div>
+
+    <div class="how">
+      <h2>How it works</h2>
+      <ol class="steps4">
+        <li><b>Agree</b><span>The maker creates an offer and sends the link. The taker accepts and sends back a short code.</span></li>
+        <li><b>Maker locks</b><span>The maker's coins go into a contract that only the taker can claim, with a secret only the maker knows.</span></li>
+        <li><b>Taker locks</b><span>Once that is confirmed, the taker's coins go into a matching contract on the other chain.</span></li>
+        <li><b>Both claim</b><span>Claiming reveals the secret on chain, which lets the other side claim too. If anything stops, both get refunds.</span></li>
+      </ol>
+      <p class="small muted">Contracts: P2WSH with ECDSA on Bitcoin and P2QSH with ML-DSA-65 on BTCQ, built and signed in your browser with WebAssembly builds of the same libraries as Bitcoin Core and BTCQ Core. Bitcoin data from mempool.space; BTCQ data from electrum.btcquantumproof.com. <a href="https://github.com/btcqproof/website/tree/main/swap" target="_blank" rel="noopener">Source code</a> (MIT). Review and audits are welcome.</p>
+    </div>
+  </section>
+
+  <!-- create offer -->
+  <section id="v-new" class="view" hidden>
+    <div class="card narrow">
+      <div class="card-head"><h2>Create an offer</h2><button class="ghost small b-back">Back</button></div>
+      <div class="swapbox">
+        <div class="leg">
+          <label for="i-give">You send</label>
+          <div class="amt"><input id="i-give" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="chip" id="give-chip">BTC</span></div>
+        </div>
+        <button class="flip" id="b-flip" title="Switch direction" aria-label="Switch direction">⇅</button>
+        <div class="leg">
+          <label for="i-get">You receive</label>
+          <div class="amt"><input id="i-get" inputmode="decimal" autocomplete="off" placeholder="0.0"><span class="chip" id="get-chip">BTCQ</span></div>
+        </div>
+        <div class="rate small muted" id="rate"></div>
+      </div>
+      <div class="fields">
+        <label><span>Receive address <em id="recv-chain"></em></span><input id="i-recv" autocomplete="off" spellcheck="false"></label>
+        <label><span>Refund address <em id="refund-chain"></em></span><input id="i-refund" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="c-post" checked> Post on the public offer board, so anyone can take it (you can also send the link yourself)</label>
+      <p class="small muted" id="new-terms"></p>
+      <label class="check ack" hidden><input type="checkbox" id="c-ack-new"> I have read "Read before you swap" and accept these risks. I swap at my own risk.</label>
+      <p id="new-err" class="err" hidden></p>
+      <div class="row"><button class="primary" id="b-create">Create offer</button></div>
+    </div>
+  </section>
+
+  <!-- take offer -->
+  <section id="v-take" class="view" hidden>
+    <div class="card narrow">
+      <div class="card-head"><h2>Take an offer</h2><button class="ghost small b-back">Back</button></div>
+      <div id="take-paste">
+        <label class="lbl" for="i-offer">Offer link or code</label>
+        <textarea id="i-offer" rows="3" spellcheck="false" autocomplete="off" placeholder="https://btcquantumproof.com/swap/#o=…"></textarea>
+        <p id="take-err" class="err" hidden></p>
+        <div class="row"><button class="primary" id="b-read">Continue</button></div>
+      </div>
+      <div id="take-offer" hidden>
+        <div class="summary" id="offer-summary"></div>
+        <div class="fields">
+          <label><span>Receive address <em id="t-recv-chain"></em></span><input id="i-t-recv" autocomplete="off" spellcheck="false"></label>
+          <label><span>Refund address <em id="t-refund-chain"></em></span><input id="i-t-refund" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <p class="small muted" id="take-terms"></p>
+      <label class="check ack" hidden><input type="checkbox" id="c-ack-take"> I have read "Read before you swap" and accept these risks. I swap at my own risk.</label>
+        <p id="take-err2" class="err" hidden></p>
+        <div class="row"><button class="primary" id="b-accept">Accept offer</button><button class="ghost" id="b-take-cancel">Cancel</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- one swap -->
+  <section id="v-swap" class="view" hidden>
+    <div class="swap-head">
+      <button class="ghost small b-back">← All swaps</button>
+      <div class="pair" id="s-pair"></div>
+      <span class="status" id="s-status"></span>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="card nextstep" id="s-next"></div>
+        <div class="card" id="s-alerts" hidden></div>
+      </div>
+      <aside class="card timeline-card">
+        <h3>Progress</h3>
+        <ol class="timeline" id="s-timeline"></ol>
+        <div class="deadlines small" id="s-deadlines"></div>
+      </aside>
+    </div>
+    <details class="card details">
+      <summary>Details, contracts and activity</summary>
+      <div id="s-details"></div>
+      <div class="row"><button class="ghost small" id="b-backup-one">Download this swap's backup</button><button class="ghost small danger" id="b-delete">Delete from this browser</button></div>
+    </details>
+  </section>
+</main>
+
+<footer class="foot small muted">
+  <span>Non-custodial: your keys and the swap secret stay in this browser. Keep a backup until every swap is finished.</span><br>
+  <span>Experimental software, provided as is, without warranty. The BTCQ developers are not a party to any swap.</span><br>
+  <a href="../">btcquantumproof.com</a> · <a href="../wallet/">Web wallet</a> · <a id="a-net-switch" href="?net=testnet">Testnet</a>
+</footer>
+</body>
+</html>

@@ -31,12 +31,12 @@ export const concat = (...a) => {
   const out = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let o = 0;
   for (const x of a) { out.set(x, o); o += x.length; } return out;
 };
-const u32le = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
+export const u32le = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
 const u32be = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, false); return b; };
-const u64le = n => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(n), true); return b; };
-const varint = n => n < 0xfd ? Uint8Array.of(n) : n <= 0xffff ? Uint8Array.of(0xfd, n & 0xff, n >> 8) : concat(Uint8Array.of(0xfe), u32le(n));
-const varbytes = b => concat(varint(b.length), b);
-const reverse = b => Uint8Array.from(b).reverse();
+export const u64le = n => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(n), true); return b; };
+export const varint = n => n < 0xfd ? Uint8Array.of(n) : n <= 0xffff ? Uint8Array.of(0xfd, n & 0xff, n >> 8) : concat(Uint8Array.of(0xfe), u32le(n));
+export const varbytes = b => concat(varint(b.length), b);
+export const reverse = b => Uint8Array.from(b).reverse();
 const bytesToBig = b => BigInt('0x' + (hex(b) || '0'));
 const bigTo32 = n => unhex(n.toString(16).padStart(64, '0'));
 export function randomBytes(n) { const b = new Uint8Array(n); globalThis.crypto.getRandomValues(b); return b; }
@@ -122,6 +122,27 @@ function mldsaSign(seed32, msg32) {
   wasm.wipe();
   if (!ok) throw new Error('ML-DSA signature did not verify');
   return sig;
+}
+
+
+// ML-DSA-65 for other modules (the swap tool): public key of a 32-byte seed, and a signature with it.
+export function mldsaPublicKey(seed32) { const pk = mldsaKeygen(seed32); wasm.wipe(); return pk; }
+export function mldsaSignWithSeed(seed32, msg32) {
+  const sig = mldsaSign(seed32, msg32);
+  return { sig, pk: mem().slice(wasm.pk_ptr(), wasm.pk_ptr() + PUBKEY_SIZE) };
+}
+// BIP341-style signature message for spending a P2QSH (witness v3) output with SIGHASH_DEFAULT:
+// ext_flag 1, then SHA256(script), key version 0 and code separator position 0xffffffff.
+export async function sighashQScript(tx, spent, index, script) {
+  const shaPrevouts = await sha256(concat(...tx.vin.map(i => concat(reverse(unhex(i.txid)), u32le(i.vout)))));
+  const shaAmounts = await sha256(concat(...spent.map(s => u64le(s.value))));
+  const shaScripts = await sha256(concat(...spent.map(s => varbytes(s.script))));
+  const shaSeqs = await sha256(concat(...tx.vin.map(i => u32le(i.sequence))));
+  const shaOuts = await sha256(concat(...tx.vout.map(v => concat(u64le(v.value), varbytes(v.script)))));
+  const pre = concat(Uint8Array.of(0x00), Uint8Array.of(0x00), u32le(tx.version), u32le(tx.locktime),
+    shaPrevouts, shaAmounts, shaScripts, shaSeqs, shaOuts, Uint8Array.of(0x02), u32le(index),
+    await sha256(script), Uint8Array.of(0x00), u32le(0xffffffff));
+  return taggedHash(SIGHASH_TAG, pre);
 }
 
 // ---------- Electrum seeds ----------
@@ -257,7 +278,7 @@ export function parseTx(raw) {
   return { version, vin, vout, locktime };
 }
 
-function serialize(tx, withWitness) {
+export function serialize(tx, withWitness) {
   const parts = [u32le(tx.version)];
   if (withWitness) parts.push(Uint8Array.of(0, 1));
   parts.push(varint(tx.vin.length));

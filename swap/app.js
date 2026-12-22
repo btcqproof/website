@@ -1,0 +1,599 @@
+// BTCQ Swap: peer-to-peer atomic swaps between Bitcoin and BTCQ. MIT licence.
+import * as Q from '../wallet/btcq.js';
+import * as B from './btc.js';
+import * as S from './htlc.js';
+import * as N from './nostr.js';
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const NET = params.get('net') === 'testnet' ? 'testnet' : 'mainnet';
+const R = S.RULES[NET];
+// rules of one swap (or offer): BTCQ confirmations and lock times grow with the amount on mainnet
+if (NET === 'mainnet') document.querySelectorAll('.ack').forEach(e => { e.hidden = false; });
+const rs = x => S.rulesFor(NET, x.amounts || { btc: x.ab, btcq: x.aq });
+const STORE = 'btcq-swaps-' + NET;
+const POLL_MS = 20000;
+const QNET = Q.NETWORKS[NET], BNET = B.BTC_NETWORKS[NET];
+const chains = { btc: new S.BtcChain(NET), btcq: new S.BtcqChain(NET) };
+if (NET === 'testnet' && params.get('btcapi')) chains.btc.apis = [new B.Esplora(params.get('btcapi'))];
+const UNIT = { btc: NET === 'testnet' ? 'tBTC' : 'BTC', btcq: NET === 'testnet' ? 'tBTCQ' : 'BTCQ' };
+const NAME = { btc: BNET.name, btcq: NET === 'testnet' ? 'BTCQ testnet' : 'BTCQ' };
+const now = () => Math.floor(Date.now() / 1000);
+const pool = new N.Pool();
+const TOPIC = 'btcq-swap-' + NET;
+
+// ---------- small DOM helpers ----------
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const fmt = (sat, chain) => Q.formatAmount(BigInt(sat)) + ' ' + UNIT[chain];
+function toast(msg) { const t = h('div', { class: 'toast' }, msg); document.body.append(t); setTimeout(() => t.remove(), 1600); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { prompt('Copy this:', text); } }
+const copyRow = (text, label) => h('div', { class: 'copyrow' }, h('div', { class: 'box' }, text), h('button', { onclick: () => copy(text), title: 'Copy' }, label || 'Copy'));
+function err(id, m) { const e = $(id); e.textContent = m || ''; e.hidden = !m; }
+function dur(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const d = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return d ? `${d} d ${hh} h` : hh ? `${hh} h ${m} min` : `${m} min`;
+}
+const when = t => new Date(t * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+function qrImg(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const img = new Image(); img.src = q.createDataURL(4, 0); img.alt = 'QR code'; return h('div', { class: 'qr' }, img);
+}
+function show(view) { document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + view); window.scrollTo(0, 0); }
+
+// ---------- storage ----------
+let swaps = [];
+const load = () => { try { swaps = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { swaps = []; } };
+const save = () => localStorage.setItem(STORE, JSON.stringify(swaps));
+const byId = id => swaps.find(s => s.id === id);
+function log(s, msg) { (s.log = s.log || []).push([now(), msg]); if (s.log.length > 200) s.log.shift(); }
+function download(name, obj) {
+  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+const backupOf = list => ({ app: 'btcq-swap', v: S.PROTOCOL_VERSION, net: NET, exported: now(), swaps: list });
+
+// ---------- derived values ----------
+const myGives = s => (s.role === 'maker' ? s.makerGives : S.other(s.makerGives));
+const myGets = s => S.other(myGives(s));
+const contractCache = new Map();
+async function contractsOf(s) {
+  if (!s.taker) return null;
+  if (!contractCache.has(s.id)) contractCache.set(s.id, await S.contracts(s));
+  return contractCache.get(s.id);
+}
+const scriptFor = async (chain, addr) => chain === 'btc' ? B.btcScriptForAddress(addr, BNET) : Q.scriptForAddress(addr, QNET);
+const minAmount = { btc: 20000n, btcq: 100000n };
+
+// ---------- create an offer ----------
+let giveChain = 'btcq';
+function setDirection() {
+  const get = S.other(giveChain);
+  $('give-chip').textContent = UNIT[giveChain]; $('give-chip').className = 'chip' + (giveChain === 'btc' ? ' btc' : '');
+  $('get-chip').textContent = UNIT[get]; $('get-chip').className = 'chip' + (get === 'btc' ? ' btc' : '');
+  $('recv-chain').textContent = `(${NAME[get]}, where you receive)`; $('refund-chain').textContent = `(${NAME[giveChain]}, only used if the swap is cancelled)`;
+  $('i-recv').placeholder = get === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1… or 1… or 3…') : QNET.hrp + '1z…';
+  $('i-refund').placeholder = giveChain === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1… or 1… or 3…') : QNET.hrp + '1z…';
+  $('new-terms').textContent = `You lock first. If the other side does not lock in time, or the swap stops, your ${UNIT[giveChain]} come back to your refund address after ${R.makerLock / 3600} hours (longer for large amounts, which wait for more BTCQ confirmations).`;
+  updateRate();
+}
+function updateRate() {
+  let g, r;
+  try { g = Q.parseAmount($('i-give').value); r = Q.parseAmount($('i-get').value); } catch (e) { $('rate').textContent = ''; return; }
+  if (!g || !r) { $('rate').textContent = ''; return; }
+  const btc = giveChain === 'btc' ? g : r, q = giveChain === 'btc' ? r : g;
+  $('rate').textContent = `1 ${UNIT.btcq} = ${(Number(btc) / Number(q)).toFixed(8)} ${UNIT.btc}`;
+}
+$('b-flip').onclick = () => { giveChain = S.other(giveChain); const a = $('i-give').value; $('i-give').value = $('i-get').value; $('i-get').value = a; setDirection(); };
+$('i-give').oninput = $('i-get').oninput = updateRate;
+$('b-new').onclick = () => { err('new-err'); setDirection(); show('new'); location.hash = 'new'; };
+$('b-create').onclick = async () => {
+  err('new-err');
+  try {
+    if (NET === 'mainnet' && !$('c-ack-new').checked) throw new Error('Read "Read before you swap" on the start page and tick the box to accept the risks.');
+    const get = S.other(giveChain);
+    const gv = Q.parseAmount($('i-give').value), rv = Q.parseAmount($('i-get').value);
+    if (gv < minAmount[giveChain]) throw new Error(`Send at least ${fmt(minAmount[giveChain], giveChain)}.`);
+    if (rv < minAmount[get]) throw new Error(`Receive at least ${fmt(minAmount[get], get)}.`);
+    const recv = $('i-recv').value.trim(), refund = $('i-refund').value.trim();
+    if (!(await scriptFor(get, recv))) throw new Error(`Enter a valid ${NAME[get]} receive address.`);
+    if (!(await scriptFor(giveChain, refund))) throw new Error(`Enter a valid ${NAME[giveChain]} refund address.`);
+    const keys = await S.newKeys(), sec = await S.newSecret();
+    const s = { id: Q.hex(Q.randomBytes(8)), v: S.PROTOCOL_VERSION, net: NET, role: 'maker', created: now(), expires: now() + R.offerTtl,
+      makerGives: giveChain, amounts: { [giveChain]: gv.toString(), [get]: rv.toString() }, H: sec.H, secret: sec.secret,
+      my: keys, maker: keys.pub, taker: null, recv, refund, st: {} };
+    s.offerCode = await S.encodeCode('offer', { v: S.PROTOCOL_VERSION, n: NET, id: s.id, g: giveChain, ab: s.amounts.btc, aq: s.amounts.btcq,
+      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, p: $('c-post').checked ? 1 : 0 });
+    if ($('c-post').checked) s.nostr = { sk: N.newNostrKey() };
+    log(s, 'Offer created'); swaps.unshift(s); save();
+    if (s.nostr) { await publishOffer(s, 'open'); log(s, 'Offer posted on the public board'); save(); listenForAccepts(); }
+    openSwap(s.id);
+  } catch (e) { err('new-err', e.message); }
+};
+
+// ---------- take an offer ----------
+let pendingOffer = null;
+$('b-take').onclick = () => { $('i-offer').value = ''; $('take-paste').hidden = false; $('take-offer').hidden = true; err('take-err'); show('take'); location.hash = 'take'; };
+async function readOffer(text) {
+  const o = await S.decodeCode(text, 'offer');
+  S.checkOffer(o, now());
+  if (o.n !== NET) throw new Error(`This offer is for ${o.n === 'testnet' ? 'the testnet' : 'mainnet'}. Open it at btcquantumproof.com/swap/${o.n === 'testnet' ? '?net=testnet' : ''}.`);
+  if (o.x < now()) throw new Error('This offer has expired. Ask for a new one.');
+  if (byId(o.id)) throw new Error('This offer is already in your swaps.');
+  return o;
+}
+$('b-read').onclick = async () => {
+  err('take-err');
+  try { showOffer(await readOffer($('i-offer').value)); } catch (e) { err('take-err', e.message); }
+};
+function showOffer(o) {
+  pendingOffer = o;
+  const give = S.other(o.g), get = o.g; // the taker gives what the maker gets
+  const amt = { btc: o.ab, btcq: o.aq };
+  $('offer-summary').replaceChildren(
+    h('div', { class: 'line' }, h('span', { class: 'muted' }, 'You send'), h('span', { class: 'big' }, fmt(amt[give], give))),
+    h('div', { class: 'line' }, h('span', { class: 'muted' }, 'You receive'), h('span', { class: 'big ' + (get === 'btc' ? 'c-btc' : 'c-q') }, fmt(amt[get], get))),
+    h('div', { class: 'line small' }, h('span', { class: 'muted' }, 'Rate'), h('span', {}, `1 ${UNIT.btcq} = ${(Number(o.ab) / Number(o.aq)).toFixed(8)} ${UNIT.btc}`)),
+    h('div', { class: 'line small' }, h('span', { class: 'muted' }, 'Offer valid until'), h('span', {}, when(o.x))));
+  $('t-recv-chain').textContent = `(${NAME[get]}, where you receive)`; $('t-refund-chain').textContent = `(${NAME[give]}, only used if the swap is cancelled)`;
+  $('i-t-recv').placeholder = get === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1…') : QNET.hrp + '1z…';
+  $('i-t-refund').placeholder = give === 'btc' ? (NET === 'testnet' ? 'tb1…' : 'bc1…') : QNET.hrp + '1z…';
+  $('take-terms').textContent = `The other side locks first; you only lock after their ${UNIT[get]} are confirmed on chain. If the swap stops after you lock, your ${UNIT[give]} come back to your refund address after ${Math.round(rs(o).takerLock / 3600)} hours.`;
+  err('take-err2'); $('take-paste').hidden = true; $('take-offer').hidden = false; show('take');
+}
+$('b-take-cancel').onclick = () => { pendingOffer = null; goHome(); };
+$('b-accept').onclick = async () => {
+  err('take-err2');
+  try {
+    const o = pendingOffer; if (!o) return;
+    if (NET === 'mainnet' && !$('c-ack-take').checked) throw new Error('Read "Read before you swap" on the start page and tick the box to accept the risks.');
+    if (o.x < now()) throw new Error('This offer has expired.');
+    const give = S.other(o.g), get = o.g;
+    const recv = $('i-t-recv').value.trim(), refund = $('i-t-refund').value.trim();
+    if (!(await scriptFor(get, recv))) throw new Error(`Enter a valid ${NAME[get]} receive address.`);
+    if (!(await scriptFor(give, refund))) throw new Error(`Enter a valid ${NAME[give]} refund address.`);
+    const keys = await S.newKeys(), t0 = now();
+    const s = { id: o.id, v: S.PROTOCOL_VERSION, net: NET, role: 'taker', created: now(), expires: o.x, makerGives: o.g,
+      amounts: { btc: o.ab, btcq: o.aq }, H: o.h, my: keys, maker: { btc: o.mb, btcq: o.mq }, taker: keys.pub,
+      t0, Tm: t0 + rs(o).makerLock, Tt: t0 + rs(o).takerLock, recv, refund, st: {} };
+    s.acceptCode = await S.encodeCode('accept', { v: S.PROTOCOL_VERSION, id: s.id, t0, tb: keys.pub.btc, tq: keys.pub.btcq });
+    log(s, 'Offer accepted'); swaps.unshift(s);
+    if (o.p) { s.sentAccept = true; pool.publish(await N.signEvent(N.newNostrKey(), N.KIND, [['d', 'accept:' + s.id + ':' + Q.hex(Q.randomBytes(4))], ['t', TOPIC + '-accept'], ['o', s.id]], s.acceptCode)); log(s, 'Accept code sent to the maker over Nostr'); }
+    save(); pendingOffer = null; openSwap(s.id);
+  } catch (e) { err('take-err2', e.message); }
+};
+
+async function applyAccept(s, text) {
+  const a = S.checkAccept(await S.decodeCode(text, 'accept'));
+  if (a.id !== s.id) throw new Error('This accept code is for a different offer.');
+  if (a.t0 > now() + 600) throw new Error('This accept code is dated in the future. Check the clocks and ask for a new one.');
+  if (now() - a.t0 > rs(s).acceptMaxAge) throw new Error('This accept code is too old to start safely. Create a new offer.');
+  s.taker = { btc: a.tb, btcq: a.tq }; s.t0 = a.t0; s.Tm = a.t0 + rs(s).makerLock; s.Tt = a.t0 + rs(s).takerLock;
+  log(s, 'Accept code added'); save();
+}
+
+// ---------- watching the chains and acting ----------
+const classify = async (spend, H) => spend ? ((await S.findPreimage(spend.witness, H)) ? 'claim' : 'refund') : null;
+async function observe(s) {
+  const C = await contractsOf(s); if (!C) return null;
+  const mc = s.makerGives, tc = S.other(mc);
+  const o = { C, tip: {}, err: null };
+  const pick = (outs, amount) => outs.find(u => u.value >= amount) || outs[0] || null;
+  for (const [side, chain] of [['maker', mc], ['taker', tc]]) {
+    try {
+      const outs = await chains[chain].outputsTo(C[side]);
+      o.tip[chain] = o.tip[chain] || await chains[chain].tip();
+      const lock = pick(outs, C[side].amount);
+      if (lock) {
+        lock.confs = lock.height ? o.tip[chain] - lock.height + 1 : 0;
+        lock.enough = lock.value >= C[side].amount;
+        // Bitcoin: before anyone acts on a lock, every server must report the same confirmed output
+        const need = rs(s).confs[chain];
+        if (chain === 'btc' && lock.confs >= need && !(await chains.btc.verify(lock, C[side], need).catch(() => false))) { lock.confs = need - 1; lock.unverified = true; }
+        lock.spend = await chains[chain].spendOf(lock, C[side]);
+        lock.spendKind = await classify(lock.spend, s.H);
+        lock.others = outs.length - 1;
+      }
+      o[side] = lock; setConn(chain, true);
+    } catch (e) { setConn(chain, false); o.err = e.message; throw e; }
+  }
+  return o;
+}
+
+async function act(s, o) {
+  const C = o.C, mc = s.makerGives, tc = S.other(mc), st = s.st;
+  const need = { btc: rs(s).confs.btc, btcq: rs(s).confs.btcq };
+  const send = async (chain, label, build, minFeerate = 0) => {
+    try {
+      const feerate = Math.max(await chains[chain].feerate(label === 'claim'), minFeerate);
+      const tx = await build(feerate);
+      st[label] = { txid: tx.txid, raw: tx.raw, fee: tx.fee.toString(), value: tx.value.toString(), feerate, at: now() };
+      await chains[chain].broadcast(tx.raw);
+      log(s, `${label === 'claim' ? 'Claim' : 'Refund'} sent: ${tx.txid}`); st.lastError = null;
+    } catch (e) {
+      if (/non-final|locktime|Locktime requirement/i.test(e.message)) { st.lastError = null; return; } // not yet: retry later
+      st.lastError = e.message; log(s, `Could not send the ${label}: ${e.message}`);
+    }
+  };
+  const rebroadcast = async (chain, label) => { try { await chains[chain].broadcast(st[label].raw); } catch (e) {} };
+  // a claim still unconfirmed after 20 minutes is replaced with one paying 1.5 times the fee rate
+  const BUMP_AFTER = 20 * 60;
+  const stuck = (lock, label) => st[label] && (!lock.spend || (lock.spend.txid === st[label].txid && !lock.spend.height)) && now() - (st[label].at || 0) > BUMP_AFTER;
+  const pendingMine = (lock, label) => !lock.spend || (st[label] && lock.spend.txid === st[label].txid && !lock.spend.height);
+  if (s.role === 'maker') {
+    const mine = o.maker, theirs = o.taker;
+    // claim the taker's coins with the secret, while there is time left
+    if (theirs && theirs.enough && theirs.confs >= need[tc] && pendingMine(theirs, 'claim') && mine && mine.confs >= need[mc]) {
+      const to = await scriptFor(tc, s.recv);
+      const claim = minF => send(tc, 'claim', f => S.spendContract(C.taker, theirs, Q.unhex(s.my.sk[tc]), to, f, 'claim', Q.unhex(s.secret)), minF);
+      if (st.claim && stuck(theirs, 'claim')) { log(s, 'Claim not confirmed yet: sending it again with a higher fee'); await claim(Math.ceil((st.claim.feerate || 1) * 1.5)); }
+      else if (st.claim) await rebroadcast(tc, 'claim');
+      else if (now() < s.Tt - rs(s).makerClaimCutoff) await claim(0);
+    }
+    // refund our own coins after our lock time
+    if (mine && !mine.spend && now() > s.Tm) {
+      if (st.refund) await rebroadcast(mc, 'refund');
+      else if ((await chains[mc].medianTime()) > s.Tm) {
+        await send(mc, 'refund', async f => S.spendContract(C.maker, mine, Q.unhex(s.my.sk[mc]), await scriptFor(mc, s.refund), f, 'refund'));
+      }
+    }
+  } else {
+    const mine = o.taker, theirs = o.maker;
+    if (mine && mine.spendKind === 'claim' && !st.preimage) {
+      const p = await S.findPreimage(mine.spend.witness, s.H);
+      st.preimage = Q.hex(p); log(s, 'Secret revealed on chain');
+    }
+    if (st.preimage && theirs && pendingMine(theirs, 'claim')) {
+      const claim = async minF => send(mc, 'claim', async f => S.spendContract(C.maker, theirs, Q.unhex(s.my.sk[mc]), await scriptFor(mc, s.recv), f, 'claim', Q.unhex(st.preimage)), minF);
+      if (st.claim && stuck(theirs, 'claim')) { log(s, 'Claim not confirmed yet: sending it again with a higher fee'); await claim(Math.ceil((st.claim.feerate || 1) * 1.5)); }
+      else if (st.claim) await rebroadcast(mc, 'claim');
+      else await claim(0);
+    }
+    if (mine && !mine.spend && now() > s.Tt) {
+      if (st.refund) await rebroadcast(tc, 'refund');
+      else if ((await chains[tc].medianTime()) > s.Tt) {
+        await send(tc, 'refund', async f => S.spendContract(C.taker, mine, Q.unhex(s.my.sk[tc]), await scriptFor(tc, s.refund), f, 'refund'));
+      }
+    }
+  }
+}
+
+// phase of a swap from its observations: drives the status chip, the next step and the timeline
+function phaseOf(s, o) {
+  const mc = s.makerGives, tc = S.other(mc);
+  if (!s.taker) return s.expires < now() ? 'expired' : 'await-accept';
+  if (!o) return 'loading';
+  const m = o.maker, t = o.taker, needM = rs(s).confs[mc], needT = rs(s).confs[tc];
+  if (s.role === 'maker' && t && t.spendKind === 'claim') return 'complete';
+  if (s.role === 'taker' && m && m.spendKind === 'claim') return 'complete';
+  const mine = s.role === 'maker' ? m : t;
+  if (mine && mine.spendKind === 'refund') return 'refunded';
+  if (!m) return now() - s.t0 > rs(s).acceptMaxAge ? 'expired' : 'await-maker-lock';
+  if (m.confs < needM || !m.enough) return 'maker-lock-confirming';
+  if (!t) return now() > s.Tt - rs(s).takerLockCutoff ? 'taker-too-late' : 'await-taker-lock';
+  if (t.confs < needT || !t.enough) return 'taker-lock-confirming';
+  if (!t.spend) return now() > s.Tt ? 'refund-wait' : 'await-maker-claim';
+  if (t.spendKind === 'refund') return 'refund-wait';
+  return 'await-taker-claim';
+}
+const STATUS = {
+  'await-accept': ['Waiting for the taker', ''], 'expired': ['Expired', 'warn'], 'loading': ['Checking…', ''],
+  'await-maker-lock': ['Maker locking', ''], 'maker-lock-confirming': ['Confirming', ''], 'await-taker-lock': ['Taker locking', ''],
+  'taker-too-late': ['Too late to lock', 'warn'], 'taker-lock-confirming': ['Confirming', ''], 'await-maker-claim': ['Claiming', ''],
+  'await-taker-claim': ['Claiming', ''], 'complete': ['Complete', 'done'], 'refunded': ['Refunded', 'warn'], 'refund-wait': ['Refund pending', 'warn'],
+};
+
+// ---------- the swap view ----------
+let current = null, obsCache = new Map();
+function openSwap(id) { current = id; location.hash = 'swap=' + id; show('swap'); renderSwap(); pollOne(byId(id)); }
+
+function pairLabel(s) {
+  const g = myGives(s), r = myGets(s);
+  return [h('span', { class: g === 'btc' ? 'c-btc' : 'c-q' }, fmt(s.amounts[g], g)), h('span', { class: 'to' }, '→'), h('span', { class: r === 'btc' ? 'c-btc' : 'c-q' }, fmt(s.amounts[r], r))];
+}
+function confBar(lock, need) {
+  const n = Math.min(lock.confs, need);
+  return h('div', {}, h('div', { class: 'small muted' }, lock.confs ? `${lock.confs} of ${need} confirmations` : 'Seen, waiting for the first confirmation'),
+    h('div', { class: 'progress' }, h('i', { style: `width:${Math.max(4, n / need * 100)}%` })));
+}
+function txLink(chain, txid, label) { return h('a', { href: chains[chain].txUrl(txid), target: '_blank', rel: 'noopener' }, label || txid.slice(0, 10) + '…' + txid.slice(-6)); }
+
+function payBox(s, side, o) {
+  const C = o.C[side], chain = C.chain, amount = C.amount;
+  const uri = chain === 'btc' ? `bitcoin:${C.address.toUpperCase()}?amount=${Q.formatAmount(amount)}` : C.address.toUpperCase();
+  const backedUp = s.st.backedUp;
+  const box = h('div', {},
+    h('div', { class: 'alert info' }, 'Before you lock coins, save a backup of this swap. It holds the keys that claim or refund them. If this browser loses its data, the backup is the only way to recover.'),
+    h('div', { class: 'row' }, h('button', { class: backedUp ? 'ghost' : 'primary', onclick: () => { download(`btcq-swap-${s.id}.json`, backupOf([s])); s.st.backedUp = true; save(); renderSwap(); } }, backedUp ? 'Backup saved ✓ (download again)' : 'Download backup')));
+  if (!backedUp) return box;
+  box.append(h('div', { class: 'pay' }, qrImg(uri),
+    h('div', { class: 'info' },
+      h('div', {}, h('div', { class: 'small muted' }, 'Send exactly'), copyRow(Q.formatAmount(amount), 'Copy')),
+      h('div', {}, h('div', { class: 'small muted' }, `to this ${NAME[chain]} contract address`), copyRow(C.address)),
+      h('div', { class: 'small muted' }, `Pay from any ${NAME[chain]} wallet, in one payment. Sending less than this amount makes the swap fail; the network fee is on top.`))));
+  return box;
+}
+
+function nextStep(s, phase, o) {
+  const me = s.role, mc = s.makerGives, tc = S.other(mc), g = myGives(s), r = myGets(s);
+  const card = (eyebrow, title, ...body) => [h('div', { class: 'eyebrow' }, eyebrow), h('h2', {}, title), ...body];
+  const waiting = txt => h('p', { class: 'muted' }, h('span', { class: 'spinner' }), ' ', txt);
+  const lockOf = side => o && o[side];
+  switch (phase) {
+    case 'await-accept': {
+      const link = `${location.origin}${location.pathname}${NET === 'testnet' ? '?net=testnet' : ''}#o=${s.offerCode}`;
+      const inp = h('textarea', { rows: 3, placeholder: 'Paste the accept code here', spellcheck: 'false' }), e = h('p', { class: 'err', hidden: true });
+      return card('Step 1 · your offer', 'Send this offer to the other person',
+        h('p', { class: 'muted' }, s.nostr ? 'Your offer is on the public board: when someone takes it, the swap starts here automatically. You can also share the link directly; it contains no secrets.' : 'Share the link by any private channel: Discord DM, Telegram, email. It contains no secrets.'),
+        copyRow(link, 'Copy link'),
+        h('h3', { style: 'margin-top:22px' }, 'Then paste their accept code'),
+        inp, e,
+        h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => {
+          e.hidden = true; try { await applyAccept(s, inp.value); renderSwap(); pollOne(s); } catch (x) { e.textContent = x.message; e.hidden = false; }
+        } }, 'Continue')),
+        h('p', { class: 'small muted' }, `The offer is valid until ${when(s.expires)}.`));
+    }
+    case 'expired':
+      return card('Expired', 'Nothing was locked', h('p', { class: 'muted' }, s.taker ? 'The maker did not lock in time, so the swap did not start. You can delete it.' : 'Nobody accepted this offer in time. You can delete it and create a new one.'));
+    case 'loading': return card('Checking', 'Reading both chains…', waiting('Connecting to the Bitcoin and BTCQ servers.'));
+    case 'await-maker-lock':
+      if (me === 'maker') return card('Step 2 · lock your coins', `Lock ${fmt(s.amounts[mc], mc)}`, payBox(s, 'maker', o),
+        h('p', { class: 'small muted' }, `Lock soon: the other side must lock before ${when(s.Tt - rs(s).takerLockCutoff)}, and only after yours is confirmed.`));
+      return card('Step 2 · waiting', s.sentAccept ? 'Accepted: waiting for the maker' : 'Send your accept code to the maker',
+        h('p', { class: 'muted' }, s.sentAccept ? 'Your acceptance was sent to the maker automatically over the offer board. If they do not react, you can also send them this code:' : 'Send this code back to the person who made the offer. Then they lock their coins first.'),
+        copyRow(s.acceptCode), waiting(`Waiting for the maker to lock ${fmt(s.amounts[mc], mc)}…`));
+    case 'maker-lock-confirming': {
+      const m = lockOf('maker');
+      return card('Step 2 · confirming', me === 'maker' ? 'Your coins are locked' : 'The maker locked their coins',
+        !m.enough ? h('div', { class: 'alert bad' }, `The locked amount (${fmt(m.value, mc)}) is less than agreed (${fmt(s.amounts[mc], mc)}). ${me === 'taker' ? 'Do not lock your coins.' : 'The other side should not lock. Your coins will be refunded after the lock time; then start a new offer.'}`) : null,
+        confBar(m, rs(s).confs[mc]), h('p', { class: 'small' }, txLink(mc, m.txid, 'View transaction')),
+        me === 'taker' ? h('p', { class: 'muted' }, `You will lock your ${UNIT[tc]} once it has ${rs(s).confs[mc]} confirmations.`) : h('p', { class: 'muted' }, 'Next, the other side locks. You can leave this page open, or come back later.'));
+    }
+    case 'await-taker-lock':
+      if (me === 'taker') return card('Step 3 · lock your coins', `Lock ${fmt(s.amounts[tc], tc)}`,
+        h('div', { class: 'alert info' }, `The maker's ${fmt(lockOf('maker').value, mc)} are locked and confirmed. Lock yours before ${when(s.Tt - rs(s).takerLockCutoff)}.`),
+        payBox(s, 'taker', o));
+      return card('Step 3 · waiting', 'Waiting for the other side to lock',
+        waiting(`Waiting for ${fmt(s.amounts[tc], tc)} to arrive in their contract.`),
+        h('p', { class: 'small muted' }, `If they do not lock by ${when(s.Tt - rs(s).takerLockCutoff)}, the swap stops and your coins come back after ${when(s.Tm)}.`));
+    case 'taker-too-late':
+      return card('Stopped', 'The taker did not lock in time',
+        h('p', { class: 'muted' }, me === 'taker' ? 'It is too late to lock safely, so do not send anything now.' : `Your ${UNIT[mc]} will be refunded automatically after ${when(s.Tm)} (keep this page open then, or come back).`));
+    case 'taker-lock-confirming': {
+      const t = lockOf('taker');
+      return card('Step 3 · confirming', me === 'taker' ? 'Your coins are locked' : 'The other side locked their coins',
+        !t.enough ? h('div', { class: 'alert bad' }, `The locked amount (${fmt(t.value, tc)}) is less than agreed (${fmt(s.amounts[tc], tc)}). The maker will not claim it; it will be refunded.`) : null,
+        confBar(t, rs(s).confs[tc]), h('p', { class: 'small' }, txLink(tc, t.txid, 'View transaction')),
+        h('p', { class: 'muted' }, me === 'maker' ? `Once confirmed, this page claims your ${UNIT[tc]} automatically.` : 'Once confirmed, the maker claims your coins, which reveals the secret you need to claim theirs.'));
+    }
+    case 'await-maker-claim':
+      if (me === 'maker') {
+        if (s.st.lastError) return card('Step 4 · claim', 'Could not claim yet', h('div', { class: 'alert bad' }, s.st.lastError), waiting('Retrying…'));
+        if (now() >= s.Tt - rs(s).makerClaimCutoff && !s.st.claim) return card('Step 4 · stopped', 'Too late to claim safely',
+          h('p', { class: 'muted' }, `Claiming now could let the other side refund and claim too. Your ${UNIT[mc]} will be refunded after ${when(s.Tm)}.`));
+        return card('Step 4 · claiming', `Receiving ${fmt(s.amounts[tc], tc)}`, s.st.claim ? h('p', {}, 'Claim sent: ', txLink(tc, s.st.claim.txid)) : null, waiting('Claiming automatically. Keep this page open.'));
+      }
+      return card('Step 4 · waiting', 'Waiting for the maker to claim',
+        waiting('When the maker claims your coins, the secret appears on chain and this page claims theirs for you.'),
+        h('p', { class: 'small muted' }, `If they have not claimed by ${when(s.Tt)}, your ${UNIT[tc]} are refunded automatically.`));
+    case 'await-taker-claim':
+      if (me === 'taker') return card('Step 5 · claiming', `Receiving ${fmt(s.amounts[mc], mc)}`,
+        s.st.lastError ? h('div', { class: 'alert bad' }, s.st.lastError) : null,
+        s.st.claim ? h('p', {}, 'Claim sent: ', txLink(mc, s.st.claim.txid)) : null, waiting(`Claiming automatically. Claim before ${when(s.Tm)}; keep this page open.`));
+      return card('Step 5 · almost done', 'You received your coins',
+        h('p', { class: 'muted' }, `Your claim is on chain${s.st.claim ? '' : ''}. The other side now claims your ${UNIT[mc]} with the secret.`),
+        s.st.claim ? h('p', {}, txLink(tc, s.st.claim.txid, 'View your claim')) : null);
+    case 'complete': {
+      const c = s.st.claim;
+      return card('Done', 'Swap complete',
+        h('p', { class: 'muted' }, `You received ${fmt(s.amounts[r], r)} at ${s.recv}${c ? `, minus a network fee of ${fmt(c.fee, r)}` : ''}.`),
+        c ? h('p', {}, txLink(r, c.txid, 'View your claim transaction')) : null);
+    }
+    case 'refunded': {
+      const f = s.st.refund;
+      return card('Refunded', 'Your coins came back',
+        h('p', { class: 'muted' }, `The swap did not complete, so your ${UNIT[g]} were refunded to ${s.refund}.`), f ? h('p', {}, txLink(g, f.txid, 'View refund')) : null);
+    }
+    case 'refund-wait': {
+      const T = me === 'maker' ? s.Tm : s.Tt;
+      return card('Refund', 'The swap stopped: refund pending',
+        s.st.lastError ? h('div', { class: 'alert bad' }, s.st.lastError) : null,
+        h('p', { class: 'muted' }, now() < T ? `Your ${UNIT[g]} can be refunded after ${when(T)} (in ${dur(T - now())}). This page sends the refund automatically when it is open.` : 'Sending the refund as soon as the network allows it (lock times follow the chain\'s median block time, about an hour behind the clock)…'),
+        s.st.refund ? h('p', {}, 'Refund sent: ', txLink(g, s.st.refund.txid)) : null);
+    }
+  }
+  return card('', phase);
+}
+
+function timeline(s, phase, o) {
+  const mc = s.makerGives, tc = S.other(mc), me = s.role;
+  const who = role => (role === me ? 'You' : 'They');
+  const m = o && o.maker, t = o && o.taker;
+  const items = [
+    { t: 'Offer accepted', d: s.taker ? 'Both sides agreed on the terms' : 'Waiting for the other side', done: !!s.taker },
+    { t: `${who('maker')} lock ${fmt(s.amounts[mc], mc)}`, d: m ? (m.confs >= rs(s).confs[mc] ? 'Confirmed' : `${m.confs}/${rs(s).confs[mc]} confirmations`) : NAME[mc] + ' contract', done: m && m.confs >= rs(s).confs[mc], tx: m && [mc, m.txid] },
+    { t: `${who('taker')} lock ${fmt(s.amounts[tc], tc)}`, d: t ? (t.confs >= rs(s).confs[tc] ? 'Confirmed' : `${t.confs}/${rs(s).confs[tc]} confirmations`) : NAME[tc] + ' contract', done: t && t.confs >= rs(s).confs[tc], tx: t && [tc, t.txid] },
+    { t: `${who('maker')} claim ${UNIT[tc]}`, d: 'Reveals the secret', done: t && t.spendKind === 'claim', bad: t && t.spendKind === 'refund', tx: t && t.spend && [tc, t.spend.txid] },
+    { t: `${who('taker')} claim ${UNIT[mc]}`, d: 'With the revealed secret', done: m && m.spendKind === 'claim', bad: m && m.spendKind === 'refund', tx: m && m.spend && [mc, m.spend.txid] },
+  ];
+  let active = items.findIndex(i => !i.done && !i.bad);
+  if (phase === 'complete' || phase === 'refunded') active = -1;
+  return items.map((i, n) => h('li', { class: i.done ? 'done' : i.bad ? 'bad' : n === active ? 'active' : '' },
+    h('span', { class: 'dot' }, i.done ? '✓' : i.bad ? '↺' : ''), h('b', {}, i.t), h('span', {}, i.bad ? 'Refunded instead' : i.d),
+    i.tx ? txLink(i.tx[0], i.tx[1]) : null));
+}
+
+function renderSwap() {
+  const s = byId(current); if (!s) return goHome();
+  const o = obsCache.get(s.id) || null;
+  const phase = phaseOf(s, o);
+  $('s-pair').replaceChildren(...pairLabel(s));
+  const [label, cls] = STATUS[phase] || [phase, ''];
+  $('s-status').textContent = label; $('s-status').className = 'status ' + cls;
+  $('s-next').replaceChildren(...nextStep(s, phase, o).filter(Boolean));
+  $('s-timeline').replaceChildren(...timeline(s, phase, o));
+  const dl = [];
+  if (s.taker) {
+    const g = myGives(s);
+    const myT = s.role === 'maker' ? s.Tm : s.Tt, theirT = s.role === 'maker' ? s.Tt : s.Tm;
+    dl.push(h('div', {}, h('span', { class: 'muted' }, `Your ${UNIT[g]} refund opens`), h('span', {}, when(myT))));
+    dl.push(h('div', {}, h('span', { class: 'muted' }, s.role === 'maker' ? 'Taker must lock by' : 'You must lock by'), h('span', {}, when(s.Tt - rs(s).takerLockCutoff))));
+    dl.push(h('div', {}, h('span', { class: 'muted' }, s.role === 'maker' ? 'You claim before' : 'Maker claims before'), h('span', {}, when(s.Tt - rs(s).makerClaimCutoff))));
+    if (s.role === 'taker') dl.push(h('div', {}, h('span', { class: 'muted' }, 'You claim before'), h('span', {}, when(theirT))));
+  }
+  $('s-deadlines').replaceChildren(...dl);
+  // details
+  const C = o && o.C, d = [];
+  d.push(h('h4', {}, 'Swap'), h('dl', { class: 'kv' },
+    h('dt', {}, 'Your role'), h('dd', {}, s.role === 'maker' ? 'Maker (created the offer, holds the secret)' : 'Taker (accepted the offer)'),
+    h('dt', {}, 'Swap ID'), h('dd', { class: 'mono' }, s.id), h('dt', {}, 'Secret hash'), h('dd', { class: 'mono' }, s.H),
+    h('dt', {}, 'Receive address'), h('dd', { class: 'mono' }, s.recv), h('dt', {}, 'Refund address'), h('dd', { class: 'mono' }, s.refund)));
+  if (C) for (const side of ['maker', 'taker']) {
+    const c = C[side];
+    d.push(h('h4', {}, `${side === 'maker' ? "Maker's" : "Taker's"} contract on ${NAME[c.chain]}`), h('dl', { class: 'kv' },
+      h('dt', {}, 'Address'), h('dd', { class: 'mono' }, h('a', { href: chains[c.chain].addrUrl(c.address), target: '_blank', rel: 'noopener' }, c.address)),
+      h('dt', {}, 'Amount'), h('dd', {}, fmt(c.amount, c.chain)), h('dt', {}, 'Refund after'), h('dd', {}, `${when(c.T)} (${c.T})`),
+      h('dt', {}, 'Script'), h('dd', { class: 'mono small' }, Q.hex(c.witnessScript))));
+  }
+  d.push(h('h4', {}, 'Activity'), h('div', { class: 'log' }, ...(s.log || []).slice().reverse().map(([t, m]) => h('div', {}, `${new Date(t * 1000).toLocaleString()}  ${m}`))));
+  $('s-details').replaceChildren(...d);
+}
+
+// ---------- polling ----------
+function setConn(chain, ok) { $('conn-' + chain).classList.toggle('on', ok); }
+const busy = new Set();
+async function pollOne(s) {
+  if (!s || !s.taker || busy.has(s.id)) return;
+  busy.add(s.id);
+  try {
+    let o = await observe(s);
+    obsCache.set(s.id, o);
+    const before = JSON.stringify(s.st);
+    await act(s, o);
+    s.phase = phaseOf(s, o);
+    if (JSON.stringify(s.st) !== before) { o = await observe(s); obsCache.set(s.id, o); s.phase = phaseOf(s, o); }
+    s.updated = now(); save();
+  } catch (e) { console.warn('poll', s.id, e); }
+  finally { busy.delete(s.id); if (current === s.id && !$('v-swap').hidden) renderSwap(); if (!$('v-home').hidden) renderHome(); }
+}
+const FINAL = new Set(['complete', 'refunded', 'expired']);
+async function pollAll() {
+  for (const s of swaps) if (s.taker && !FINAL.has(s.phase)) await pollOne(s);
+  if (current && !$('v-swap').hidden) renderSwap();
+}
+
+// ---------- home ----------
+function renderHome() {
+  $('swaps-empty').hidden = swaps.length > 0;
+  $('swaps').replaceChildren(...swaps.map(s => {
+    const [label, cls] = STATUS[s.phase || (s.taker ? 'loading' : phaseOf(s, null))] || ['', ''];
+    return h('tr', { onclick: () => openSwap(s.id) },
+      h('td', {}, ...pairLabel(s)), h('td', { class: 'small muted' }, s.role === 'maker' ? 'You made it' : 'You took it'),
+      h('td', { class: 'small muted' }, when(s.created)), h('td', { class: 'r' }, h('span', { class: 'status ' + cls }, label)));
+  }));
+}
+function goHome() { current = null; history.replaceState(null, '', location.pathname + location.search); renderHome(); renderBoard(); show('home'); }
+document.querySelectorAll('.b-back').forEach(b => b.onclick = goHome);
+$('home-link').onclick = e => { e.preventDefault(); goHome(); };
+$('b-backup-all').onclick = () => download(`btcq-swaps-${NET}-${new Date().toISOString().slice(0, 10)}.json`, backupOf(swaps));
+$('b-backup-one').onclick = () => { const s = byId(current); download(`btcq-swap-${s.id}.json`, backupOf([s])); s.st.backedUp = true; save(); };
+$('b-delete').onclick = () => {
+  const s = byId(current); if (!s) return;
+  const active = s.taker && !FINAL.has(s.phase);
+  if (!confirm(active ? 'This swap may still hold coins. Deleting it removes its keys from this browser: you could lose the coins unless you have a backup. Delete anyway?' : 'Delete this swap from this browser?')) return;
+  if (s.nostr && !s.taker) publishOffer(s, 'cancelled');
+  swaps = swaps.filter(x => x.id !== s.id); save(); goHome();
+};
+$('i-import').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const b = JSON.parse(await f.text());
+    if (b.app !== 'btcq-swap' || !Array.isArray(b.swaps)) throw new Error('This is not a BTCQ swap backup.');
+    if (b.net !== NET) throw new Error(`This backup is for ${b.net}. Open the swap page ${b.net === 'testnet' ? 'with ?net=testnet' : 'without ?net=testnet'}.`);
+    let n = 0; for (const s of b.swaps) { if (!byId(s.id)) { swaps.unshift(s); n++; } else { const i = swaps.findIndex(x => x.id === s.id); if (!swaps[i].taker && s.taker) { swaps[i] = s; n++; } } }
+    save(); renderHome(); toast(`${n} swap${n === 1 ? '' : 's'} restored`); pollAll();
+  } catch (x) { alert(x.message); }
+  e.target.value = '';
+};
+
+
+// ---------- public offer board (Nostr) ----------
+async function publishOffer(s, status) {
+  const give = s.makerGives;
+  pool.publish(await N.signEvent(s.nostr.sk, N.KIND, [['d', 'offer:' + s.id], ['t', TOPIC], ['expiration', String(s.expires)]],
+    JSON.stringify({ code: s.offerCode, status, give, btc: s.amounts.btc, btcq: s.amounts.btcq, expires: s.expires })));
+}
+const board = new Map(); // offer id -> {e, o, info}
+async function onBoardEvent(e) {
+  if (!(N.tag(e, 'd') || '').startsWith('offer:')) return;
+  const id = N.tag(e, 'd').slice(6), prev = board.get(id);
+  if (prev && prev.e.created_at >= e.created_at) return;
+  let info, o; try { info = JSON.parse(e.content); o = S.checkOffer(await S.decodeCode(info.code, 'offer'), now()); } catch (x) { return; }
+  if (!['open', 'taken', 'cancelled'].includes(info.status)) return;
+  if (o.id !== id || o.n !== NET) return;
+  board.set(id, { e, id, info: { status: info.status, code: info.code, give: o.g, btc: o.ab, btcq: o.aq, expires: o.x } }); renderBoard();
+}
+function renderBoard() {
+  const rows = [...board.values()].filter(b => b.info.status === 'open' && b.info.expires > now() && b.e.pubkey)
+    .sort((a, b) => b.e.created_at - a.e.created_at).slice(0, 50);
+  $('board-empty').hidden = rows.length > 0;
+  $('board').replaceChildren(...rows.map(b => {
+    const mine = byId(b.id), get = b.info.give, give = S.other(get); // the taker gets what the maker gives
+    const amt = { btc: b.info.btc, btcq: b.info.btcq };
+    return h('tr', {},
+      h('td', {}, h('span', { class: 'muted small' }, 'Get '), h('span', { class: get === 'btc' ? 'c-btc' : 'c-q' }, fmt(amt[get], get)),
+        h('span', { class: 'rate small dim' }, `for ${fmt(amt[give], give)} · 1 ${UNIT.btcq} = ${(Number(amt.btc) / Number(amt.btcq)).toFixed(8)} ${UNIT.btc}`)),
+      h('td', { class: 'small muted' }, 'expires in ' + dur(b.info.expires - now())),
+      h('td', { class: 'r' }, mine ? h('span', { class: 'tag' }, mine.role === 'maker' ? 'your offer' : 'taken by you')
+        : h('button', { onclick: async () => { try { const o = await readOffer(b.info.code); if (o.id !== b.id) throw new Error('Inconsistent offer.'); showOffer(o); } catch (x) { alert(x.message); } } }, 'Take')));
+  }));
+}
+// makers: apply the first valid accept code that arrives for an open offer of ours
+const acceptSubs = new Map();
+function listenForAccepts() {
+  for (const s of swaps) {
+    if (s.role !== 'maker' || s.taker || !s.nostr || s.expires < now() || acceptSubs.has(s.id)) continue;
+    acceptSubs.set(s.id, pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC + '-accept'], '#o': [s.id], since: s.created - 60 }], async e => {
+      const x = byId(s.id); if (!x || x.taker) return;
+      try {
+        await applyAccept(x, e.content); log(x, 'Accepted over the offer board');
+        await publishOffer(x, 'taken'); save();
+        pool.unsubscribe(acceptSubs.get(s.id)); acceptSubs.delete(s.id);
+        if (current === x.id) renderSwap(); pollOne(x); renderHome();
+      } catch (err) { log(x, 'Ignored an accept code: ' + err.message); save(); }
+    }));
+  }
+}
+pool.onStatus = (n, total) => { $('board-status').textContent = n ? `Live · ${n}/${total} relays` : 'Connecting to the offer board…'; };
+
+// ---------- start ----------
+async function route() {
+  const hash = location.hash.slice(1);
+  if (hash.startsWith('o=')) { $('i-offer').value = hash; $('take-paste').hidden = false; $('take-offer').hidden = true; try { showOffer(await readOffer(hash)); } catch (e) { show('take'); err('take-err', e.message); } return; }
+  if (hash.startsWith('swap=') && byId(hash.slice(5))) { openSwap(hash.slice(5)); return; }
+  if (hash === 'new') { setDirection(); show('new'); return; }
+  if (hash === 'take') { show('take'); return; }
+  goHome();
+}
+async function init() {
+  $('net').textContent = NET; if (NET === 'testnet') $('net').classList.add('test');
+  $('a-net-switch').textContent = NET === 'testnet' ? 'Mainnet' : 'Testnet'; $('a-net-switch').href = NET === 'testnet' ? './' : '?net=testnet';
+  await Promise.all([Q.loadMLDSA('../wallet/mldsa65.wasm'), B.loadSecp('secp256k1.wasm')]);
+  load(); await route();
+  window.addEventListener('hashchange', () => { if (location.hash.slice(1).startsWith('o=')) route(); });
+  chains.btc.tip().then(() => setConn('btc', true), () => setConn('btc', false));
+  chains.btcq.tip().then(() => setConn('btcq', true), () => setConn('btcq', false));
+  pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC], since: now() - R.offerTtl }], onBoardEvent);
+  listenForAccepts(); setInterval(() => { listenForAccepts(); renderBoard(); }, 30000);
+  pollAll(); setInterval(pollAll, POLL_MS);
+  setInterval(() => { if (current && !$('v-swap').hidden) renderSwap(); }, 30000);
+}
+init().catch(e => { $('v-loading').querySelector('p').textContent = 'Could not start: ' + e.message; });
