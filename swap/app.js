@@ -130,9 +130,9 @@ $('b-create').onclick = async () => {
     const s = { id: Q.hex(Q.randomBytes(8)), v: S.PROTOCOL_VERSION, net: NET, role: 'maker', created: now(), expires: now() + R.offerTtl,
       makerGives: giveChain, amounts: { [giveChain]: gv.toString(), [get]: rv.toString() }, H: sec.H, secret: sec.secret,
       my: keys, maker: keys.pub, taker: null, recv, refund, st: {} };
-    s.offerCode = await S.encodeCode('offer', { v: S.PROTOCOL_VERSION, n: NET, id: s.id, g: giveChain, ab: s.amounts.btc, aq: s.amounts.btcq,
-      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, p: $('c-post').checked ? 1 : 0 });
     if ($('c-post').checked) s.nostr = { sk: N.newNostrKey() };
+    s.offerCode = await S.encodeCode('offer', { v: S.PROTOCOL_VERSION, n: NET, id: s.id, g: giveChain, ab: s.amounts.btc, aq: s.amounts.btcq,
+      h: s.H, mb: keys.pub.btc, mq: keys.pub.btcq, x: s.expires, ...(s.nostr ? { p: 1, np: N.pubkeyOf(s.nostr.sk) } : { p: 0 }) });
     log(s, 'Offer created'); swaps.unshift(s); save();
     if (s.nostr) { await publishOffer(s, 'open'); log(s, 'Offer posted on the public board'); save(); listenForAccepts(); }
     openSwap(s.id);
@@ -148,6 +148,9 @@ async function readOffer(text) {
   if (o.n !== NET) throw new Error(`This offer is for ${o.n === 'testnet' ? 'the testnet' : 'mainnet'}. Open it at btcquantumproof.com/swap/${o.n === 'testnet' ? '?net=testnet' : ''}.`);
   if (o.x < now()) throw new Error('This offer has expired. Ask for a new one.');
   if (byId(o.id)) throw new Error('This offer is already in your swaps.');
+  const st = board.get(o.id)?.info.status;
+  if (st === 'cancelled') throw new Error('The maker cancelled this offer.');
+  if (st === 'taken') throw new Error('Someone else has already taken this offer.');
   return o;
 }
 $('b-read').onclick = async () => {
@@ -174,6 +177,9 @@ $('b-accept').onclick = async () => {
   err('take-err2');
   try {
     const o = pendingOffer; if (!o) return;
+    const st = board.get(o.id)?.info.status;
+    if (st === 'cancelled') throw new Error('The maker cancelled this offer.');
+    if (st === 'taken') throw new Error('Someone else has already taken this offer.');
     if (NET === 'mainnet' && !$('c-ack-take').checked) throw new Error('Read "Read before you swap" on the start page and tick the box to accept the risks.');
     if (o.x < now()) throw new Error('This offer has expired.');
     const give = S.other(o.g), get = o.g;
@@ -194,6 +200,7 @@ $('b-accept').onclick = async () => {
 async function applyAccept(s, text) {
   const a = S.checkAccept(await S.decodeCode(text, 'accept'));
   if (a.id !== s.id) throw new Error('This accept code is for a different offer.');
+  if (s.cancelled) throw new Error('You cancelled this offer.');
   if (a.t0 > now() + 600) throw new Error('This accept code is dated in the future. Check the clocks and ask for a new one.');
   if (now() - a.t0 > rs(s).acceptMaxAge) throw new Error('This accept code is too old to start safely. Create a new offer.');
   s.taker = { btc: a.tb, btcq: a.tq }; s.t0 = a.t0; s.Tm = a.t0 + rs(s).makerLock; s.Tt = a.t0 + rs(s).takerLock;
@@ -289,8 +296,12 @@ async function act(s, o) {
 // phase of a swap from its observations: drives the status chip, the next step and the timeline
 function phaseOf(s, o) {
   const mc = s.makerGives, tc = S.other(mc);
+  if (s.cancelled && !s.taker) return 'cancelled';
   if (!s.taker) return s.expires < now() ? 'expired' : 'await-accept';
   if (!o) return 'loading';
+  // cancelled before the maker locked: nothing to do (if coins were locked anyway, the normal phases continue, refunds included)
+  const offerCancelled = s.cancelled || (s.role === 'taker' && board.get(s.id)?.info.status === 'cancelled');
+  if (offerCancelled && !o.maker) return 'cancelled';
   const m = o.maker, t = o.taker, needM = rs(s).confs[mc], needT = rs(s).confs[tc];
   if (s.role === 'maker' && t && t.spendKind === 'claim') return 'complete';
   if (s.role === 'taker' && m && m.spendKind === 'claim') return 'complete';
@@ -305,7 +316,7 @@ function phaseOf(s, o) {
   return 'await-taker-claim';
 }
 const STATUS = {
-  'await-accept': ['Waiting for the taker', ''], 'expired': ['Expired', 'warn'], 'loading': ['Checking…', ''],
+  'await-accept': ['Waiting for the taker', ''], 'expired': ['Expired', 'warn'], 'cancelled': ['Cancelled', 'warn'], 'loading': ['Checking…', ''],
   'await-maker-lock': ['Maker locking', ''], 'maker-lock-confirming': ['Confirming', ''], 'await-taker-lock': ['Taker locking', ''],
   'taker-too-late': ['Too late to lock', 'warn'], 'taker-lock-confirming': ['Confirming', ''], 'await-maker-claim': ['Claiming', ''],
   'await-taker-claim': ['Claiming', ''], 'complete': ['Complete', 'done'], 'refunded': ['Refunded', 'warn'], 'refund-wait': ['Refund pending', 'warn'],
@@ -342,6 +353,13 @@ function payBox(s, side, o) {
   return box;
 }
 
+async function cancelOffer(s) {
+  if (!confirm('Cancel this offer? It is removed from the order book, and you will not lock any coins for it.')) return;
+  s.cancelled = true; log(s, 'Offer cancelled');
+  if (acceptSubs.has(s.id)) { pool.unsubscribe(acceptSubs.get(s.id)); acceptSubs.delete(s.id); }
+  if (s.nostr) await publishOffer(s, 'cancelled');
+  s.phase = phaseOf(s, obsCache.get(s.id)); save(); renderSwap(); renderBoard();
+}
 function nextStep(s, phase, o) {
   const me = s.role, mc = s.makerGives, tc = S.other(mc), g = myGives(s), r = myGets(s);
   const card = (eyebrow, title, ...body) => [h('div', { class: 'eyebrow' }, eyebrow), h('h2', {}, title), ...body];
@@ -359,14 +377,20 @@ function nextStep(s, phase, o) {
         h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => {
           e.hidden = true; try { await applyAccept(s, inp.value); renderSwap(); pollOne(s); } catch (x) { e.textContent = x.message; e.hidden = false; }
         } }, 'Continue')),
-        h('p', { class: 'small muted' }, `The offer is valid until ${when(s.expires)}.`));
+        h('p', { class: 'small muted' }, `The offer is valid until ${when(s.expires)}.`),
+        h('div', { class: 'row' }, h('button', { class: 'ghost danger', onclick: () => cancelOffer(s) }, 'Cancel offer')));
     }
+    case 'cancelled':
+      return card('Cancelled', 'This offer was cancelled', h('p', { class: 'muted' }, s.role === 'maker'
+        ? 'It is off the order book and no coins were locked. You can delete it from this browser.'
+        : 'The maker cancelled the offer before locking any coins, so nothing happened. You can delete it from this browser.'));
     case 'expired':
       return card('Expired', 'Nothing was locked', h('p', { class: 'muted' }, s.taker ? 'The maker did not lock in time, so the swap did not start. You can delete it.' : 'Nobody accepted this offer in time. You can delete it and create a new one.'));
     case 'loading': return card('Checking', 'Reading both chains…', waiting('Connecting to the Bitcoin and BTCQ servers.'));
     case 'await-maker-lock':
       if (me === 'maker') return card('Step 2 · lock your coins', `Lock ${fmt(s.amounts[mc], mc)}`, payBox(s, 'maker', o),
-        h('p', { class: 'small muted' }, `Lock soon: the other side must lock before ${when(s.Tt - rs(s).takerLockCutoff)}, and only after yours is confirmed.`));
+        h('p', { class: 'small muted' }, `Lock soon: the other side must lock before ${when(s.Tt - rs(s).takerLockCutoff)}, and only after yours is confirmed.`),
+        h('div', { class: 'row' }, h('button', { class: 'ghost danger', onclick: () => cancelOffer(s) }, 'Cancel instead (before you pay)')));
       return card('Step 2 · waiting', s.sentAccept ? 'Accepted: waiting for the maker' : 'Send your accept code to the maker',
         h('p', { class: 'muted' }, s.sentAccept ? 'Your acceptance was sent to the maker automatically over the offer board. If they do not react, you can also send them this code:' : 'Send this code back to the person who made the offer. Then they lock their coins first.'),
         copyRow(s.acceptCode), waiting(`Waiting for the maker to lock ${fmt(s.amounts[mc], mc)}…`));
@@ -558,8 +582,11 @@ async function onBoardEvent(e) {
   if (prev && prev.e.created_at >= e.created_at) return;
   let info, o; try { info = JSON.parse(e.content); o = S.checkOffer(await S.decodeCode(info.code, 'offer'), now()); } catch (x) { return; }
   if (!['open', 'taken', 'cancelled'].includes(info.status)) return;
-  if (o.id !== id || o.n !== NET) return;
+  if (o.id !== id || o.n !== NET || o.p !== 1 || e.pubkey !== o.np) return; // only the maker's key, named in the signed offer
   board.set(id, { e, id, info: { status: info.status, code: info.code, give: o.g, btc: o.ab, btcq: o.aq, expires: o.x } }); renderBoard();
+  // the offer on screen was cancelled or taken meanwhile
+  if (pendingOffer && pendingOffer.id === id && info.status !== 'open' && !$('v-take').hidden)
+    err('take-err2', info.status === 'cancelled' ? 'The maker cancelled this offer.' : 'Someone else has already taken this offer.');
 }
 const bookRows = () => [...board.values()].filter(b => b.info.status === 'open' && b.info.expires > now());
 async function takeFromBook(b) {
@@ -589,9 +616,9 @@ function renderBoard() {
 const acceptSubs = new Map();
 function listenForAccepts() {
   for (const s of swaps) {
-    if (s.role !== 'maker' || s.taker || !s.nostr || s.expires < now() || acceptSubs.has(s.id)) continue;
+    if (s.role !== 'maker' || s.taker || s.cancelled || !s.nostr || s.expires < now() || acceptSubs.has(s.id)) continue;
     acceptSubs.set(s.id, pool.subscribe([{ kinds: [N.KIND], '#t': [TOPIC + '-accept'], '#o': [s.id], since: s.created - 60 }], async e => {
-      const x = byId(s.id); if (!x || x.taker) return;
+      const x = byId(s.id); if (!x || x.taker || x.cancelled) return;
       try {
         await applyAccept(x, e.content); log(x, 'Accepted over the offer board');
         await publishOffer(x, 'taken'); save();

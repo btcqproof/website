@@ -8,6 +8,7 @@ export const KIND = 30078; // application data, replaceable per "d" tag
 const te = new TextEncoder();
 
 export function newNostrKey() { return hex(B.newSecretKey()); }
+export function pubkeyOf(skHex) { return hex(B.schnorrPublicKey(unhex(skHex))); }
 export async function signEvent(skHex, kind, tags, content) {
   const sk = unhex(skHex), pubkey = hex(B.schnorrPublicKey(sk)), created_at = Math.floor(Date.now() / 1000);
   const id = hex(await sha256(te.encode(JSON.stringify([0, pubkey, created_at, kind, tags, content]))));
