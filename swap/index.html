@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss://electrum.btcquantumproof.com:50004 wss://electrum.btcquantumproof.com:51004 https://mempool.space https://blockstream.info wss://relay.damus.io wss://nos.lol wss://relay.primal.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss://electrum.btcquantumproof.com:50004 wss://electrum.btcquantumproof.com:51004 https://mempool.space https://blockstream.info wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://nostr.mom wss://offchain.pub; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>BTCQ Swap: BTCQ/BTC atomic swap exchange</title>
 <meta name="description" content="Swap BTC and BTCQ directly with another person, with no exchange and no custodian: hash time-locked contracts on both chains, run entirely in your browser.">
@@ -43,7 +43,7 @@
         <div><span>Open offers</span><b id="st-offers">–</b></div>
         <div><span>BTCQ block</span><b id="st-btcq">–</b></div>
         <div><span>Bitcoin block</span><b id="st-btc">–</b></div>
-        <div><span>Offer relays</span><b id="st-relays">–</b></div>
+        <div title="Nostr relays that carry the order book; one is enough"><span>Offer relays</span><b id="st-relays">–</b></div>
       </div>
     </div>
 

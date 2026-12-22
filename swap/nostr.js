@@ -3,7 +3,7 @@
 import { hex, unhex, sha256, randomBytes } from '../wallet/btcq.js';
 import * as B from './btc.js';
 
-export const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
+export const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub'];
 export const KIND = 30078; // application data, replaceable per "d" tag
 const te = new TextEncoder();
 
