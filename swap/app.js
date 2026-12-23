@@ -22,6 +22,8 @@ const RV = 3; // rules version of offers made now (2 for offers selling BTCQ tha
 // Who made the offer (offer board, cancel, extend) is not always who locks first: s.role is the role in the
 // contracts ('maker' holds the secret and locks first). Swaps made before version 3 have no s.creator.
 const isCreator = s => s.creator ?? (s.role === 'maker');
+// a first lock short by at most 2% (a fee taken out of the amount) may be accepted by the side that locks second
+const shortOk = (s, lock) => BigInt(lock.value) * 100n >= BigInt(s.amounts[s.makerGives]) * 98n;
 const leadBy = s => s.t0 + (rs(s).leadLockBy || rs(s).acceptMaxAge); // the first lock is due by then
 const acceptorKey = s => (isCreator(s) ? (s.role === 'maker' ? s.taker : s.maker) : s.my.pub).btcq;
 const STORE = 'btcq-swaps-' + NET;
@@ -346,7 +348,10 @@ function phaseOf(s, o) {
   const mine = s.role === 'maker' ? m : t;
   if (mine && mine.spendKind === 'refund') return 'refunded';
   if (!m) return now() > leadBy(s) ? 'expired' : 'await-maker-lock';
-  if (m.confs < needM || !m.enough) return 'maker-lock-confirming';
+  // a first lock below the agreed amount stops the swap, unless the side that locks second accepted it,
+  // or locked anyway (then the swap goes on for both pages)
+  const accepted = s.role === 'taker' && s.st.acceptShort === m.txid;
+  if (m.confs < needM || (!m.enough && !t && !accepted)) return 'maker-lock-confirming';
   if (!t) return now() > s.Tt - rs(s).takerLockCutoff ? 'taker-too-late' : 'await-taker-lock';
   if (t.confs < needT || !t.enough) return 'taker-lock-confirming';
   if (!t.spend) return now() > s.Tt ? 'refund-wait' : 'await-maker-claim';
@@ -371,7 +376,7 @@ function pairLabel(s) {
 function confBar(lock, need) {
   const n = Math.min(lock.confs, need);
   const left = Math.max(0, need - lock.confs) * 10;
-  return h('div', {}, h('div', { class: 'small muted' }, (lock.confs ? `${lock.confs} of ${need} confirmations` : 'Seen, waiting for the first confirmation') + (left ? ` · about ${left < 60 ? left + ' min' : (left / 60).toFixed(1).replace(/\.0$/, '') + ' h'} left (blocks come about every 10 minutes, sometimes slower)` : '')),
+  return h('div', {}, h('div', { class: 'small muted' }, (lock.confs ? `${Math.min(lock.confs, need)} of ${need} confirmations` : 'Seen, waiting for the first confirmation') + (left ? ` · about ${left < 60 ? left + ' min' : (left / 60).toFixed(1).replace(/\.0$/, '') + ' h'} left (blocks come about every 10 minutes, sometimes slower)` : '')),
     (() => { const bar = h('i'); bar.style.width = Math.max(4, n / need * 100) + '%'; return h('div', { class: 'progress' }, bar); })()); // CSSOM: the CSP blocks style attributes
 }
 function txLink(chain, txid, label) { return h('a', { href: chains[chain].txUrl(txid), target: '_blank', rel: 'noopener' }, label || txid.slice(0, 10) + '…' + txid.slice(-6)); }
@@ -388,7 +393,7 @@ function payBox(s, side, o) {
     h('div', { class: 'info' },
       h('div', {}, h('div', { class: 'small muted' }, 'Send exactly'), copyRow(Q.formatAmount(amount), 'Copy')),
       h('div', {}, h('div', { class: 'small muted' }, `to this ${NAME[chain]} contract address`), copyRow(C.address)),
-      h('div', { class: 'small muted' }, `Pay from any ${NAME[chain]} wallet, in one payment. Sending less than this amount makes the swap fail; the network fee is on top.`))));
+      h('div', { class: 'small muted' }, `Pay from any ${NAME[chain]} wallet, in one payment. The network fee is on top: if your wallet or exchange takes the fee out of the amount, add it, or the contract receives less and the swap stops.`))));
   return box;
 }
 
@@ -422,7 +427,7 @@ function nextStep(s, phase, o) {
           h('button', { class: 'ghost danger', onclick: () => cancelOffer(s) }, 'Cancel offer')),
         h('p', { class: 'small muted' }, !s.nostr ? '' : s.role === 'maker'
           ? `While this page is open, the order book shows you as online. You do not need to stay: when someone takes the offer, you have ${Math.round((rs(s).leadLockBy || rs(s).acceptMaxAge) / 3600)} hours to lock.`
-          : `While this page is open, the order book shows you as online. The buyer pays first: when someone takes the offer, their page waits for yours to confirm it (open this page within ${rs(s).acceptMaxAge / 3600} hours), then they lock their ${UNIT[s.makerGives]}. You lock your ${UNIT[S.other(s.makerGives)]} only after theirs is confirmed.`));
+          : `While this page is open, the order book shows you as online. The buyer pays first: when someone takes the offer, their page waits for yours to confirm it (open this page within ${rs(s).acceptMaxAge / 3600} hour${rs(s).acceptMaxAge === 3600 ? "" : "s"}), then they lock their ${UNIT[s.makerGives]}. You lock your ${UNIT[S.other(s.makerGives)]} only after theirs is confirmed.`));
     }
     case 'await-ack': {
       const bk = board.get(s.id);
@@ -454,7 +459,13 @@ function nextStep(s, phase, o) {
     case 'maker-lock-confirming': {
       const m = lockOf('maker');
       return card('Step 2 · confirming', me === 'maker' ? 'Your coins are locked' : 'The other side locked their coins',
-        !m.enough ? h('div', { class: 'alert bad' }, `The locked amount (${fmt(m.value, mc)}) is less than agreed (${fmt(s.amounts[mc], mc)}). ${me === 'taker' ? 'Do not lock your coins.' : 'The other side should not lock. Your coins will be refunded after the lock time; then start a new offer.'}`) : null,
+        !m.enough ? h('div', { class: 'alert bad' }, `The locked amount (${fmt(m.value, mc)}) is less than agreed (${fmt(s.amounts[mc], mc)}), ${fmt((BigInt(s.amounts[mc]) - BigInt(m.value)).toString(), mc)} short. ${me === 'taker'
+          ? 'Do not lock your coins, unless you accept the smaller amount below.'
+          : `This usually happens when a wallet or exchange takes the network fee out of the amount. The other side can still accept the smaller amount, and then the swap continues. If they do not, your coins are refunded after ${when(s.Tm)}.`}`) : null,
+        me === 'taker' && !m.enough && m.confs >= rs(s).confs[mc] && shortOk(s, m) ? h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => {
+          if (!confirm(`Accept ${fmt(m.value, mc)} instead of ${fmt(s.amounts[mc], mc)}? You will receive ${fmt((BigInt(s.amounts[mc]) - BigInt(m.value)).toString(), mc)} less, and the swap continues: you lock your ${fmt(s.amounts[tc], tc)} next.`)) return;
+          s.st.acceptShort = m.txid; log(s, `Accepted a lock of ${fmt(m.value, mc)} instead of ${fmt(s.amounts[mc], mc)}`); save(); renderSwap(); pollOne(s);
+        } }, `Accept ${fmt(m.value, mc)} and continue`)) : null,
         confBar(m, rs(s).confs[mc]), h('p', { class: 'small' }, txLink(mc, m.txid, 'View transaction')),
         me === 'taker' ? h('p', { class: 'muted' }, `You will lock your ${UNIT[tc]} once it has ${rs(s).confs[mc]} confirmations.`) : h('p', { class: 'muted' }, 'Next, the other side locks. You can leave this page open, or come back later.'));
     }
