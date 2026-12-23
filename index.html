@@ -158,6 +158,7 @@ pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;m
 .dlc{border:2px solid var(--rule);border-radius:12px;padding:22px;background:var(--bg)}
 .dlc.live{border-color:var(--green)}
 .dlc h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.notice{border:1px solid var(--green);border-left-width:4px;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
 .badge{display:inline-block;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 9px;border-radius:6px}
 .badge.test{background:#f7931a;color:#1a0f00}
 .badge.off{background:var(--rule);color:var(--ink)}
@@ -263,14 +264,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <div class="dl">
       <div class="dlc live">
         <h3>Mainnet <span class="badge test">Live since 20 Dec 2026</span></h3>
+        <p class="notice"><b>Mandatory update (23 Dec 2026):</b> every node and pool must upgrade to this build. It fixes a merged-mining consensus issue and the transaction index. <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261223">Release notes</a>.</p>
         <p>The BTCQ network. Mining opened on Sunday 20 December 2026 at 16:00 UTC, with no premine. These builds start on mainnet by themselves and find peers through <code>seed.btcquantumproof.com</code>. Follow the chain on the <a href="https://mainnet.btcquantumproof.com">mainnet explorer</a>.</p>
         <div class="scroll">
         <table>
-          <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-win64-setup.exe">.exe, 39 MB</a></td></tr>
-          <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-win64.zip">.zip, 41 MB</a></td></tr>
-          <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-x86_64-linux-gnu.tar.gz">.tar.gz, 42 MB</a></td></tr>
-          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-arm64-macos-app.zip">.app, 17 MB</a></td></tr>
-          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261220/btcq-5f54069-x86_64-macos-app.zip">.app, 18 MB</a></td></tr>
+          <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-win64-setup.exe">.exe, 39 MB</a></td></tr>
+          <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-win64.zip">.zip, 41 MB</a></td></tr>
+          <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-x86_64-linux-gnu.tar.gz">.tar.gz, 42 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-arm64-macos-app.zip">.app, 18 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-x86_64-macos-app.zip">.app, 20 MB</a></td></tr>
         </table>
         </div>
         <p class="small">The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, NiceHash) at the <a href="https://pool.btcquantumproof.com">mainnet pool</a>, <code>stratum+tcp://pool.btcquantumproof.com:3333</code> (port 4334 for rented hashrate), with your <code>btcq1z…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261220">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/5f54069">5f54069</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
@@ -283,8 +285,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
           <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-win64-setup.exe">.exe, 39 MB</a></td></tr>
           <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-win64.zip">.zip, 41 MB</a></td></tr>
           <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-x86_64-linux-gnu.tar.gz">.tar.gz, 42 MB</a></td></tr>
-          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-arm64-macos-app.zip">.app, 17 MB</a></td></tr>
-          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-x86_64-macos-app.zip">.app, 18 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-arm64-macos-app.zip">.app, 18 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-x86_64-macos-app.zip">.app, 20 MB</a></td></tr>
         </table>
         </div>
         <p class="small">These testnet builds start on the testnet by themselves (the mainnet builds above run it too, started with <code>-testnet4</code>). The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, or <code>cpuminer</code>) at the <a href="https://pool.btcquantumproof.com/testnet/">testnet pool</a> (ports 13333 and 14334) with your <code>tbtcq1…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/testnet-20261213">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/b85bae6">b85bae6</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
