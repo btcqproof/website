@@ -1,0 +1,18 @@
+<section class="band mistband" id="genesis">
+  <div class="wrap">
+    <span class="eyebrow">Genesis</span>
+    <h2>The mainnet genesis block</h2>
+    <p style="margin-top:16px">Like Bitcoin's genesis, BTCQ's carries a news headline: the title of The Block's report of 8 December 2026 on the weakness AI labs found in elliptic-curve cryptography. It is dated at the launch time, 20 December 2026 16:00:01 UTC, because the difficulty schedule starts from it. Nodes accepted no block before that moment; <a href="https://mainnet.btcquantumproof.com/block/1">block 1</a> followed 33 seconds later.</p>
+    <div class="block">
+      <div class="head"><b>Block 0 coinbase message</b></div>
+      <div class="msg">08/Dec/2026 Anthropic, OpenAI discover 'serious' weakness in elliptic-curve cryptography</div>
+    </div>
+    <aside class="gcard" aria-label="The BTCQ genesis block">
+      <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Mainnet genesis, 20 Dec 2026</span></div>
+      <dl id="gkv"></dl>
+      <div class="gf"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">View on the explorer</a><button class="copy2" id="copyhash" type="button">Copy hash</button></div>
+    </aside>
+    <p style="margin-top:18px"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">See block 0 on the mainnet explorer</a>. Anyone can rebuild it. The script also checks itself against Bitcoin's original genesis block:</p>
+    <pre><code>python3 contrib/btcq/mine_genesis.py --selftest</code></pre>
+  </div>
+</section>

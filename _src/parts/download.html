@@ -1,0 +1,62 @@
+<section class="band mistband" id="download">
+  <div class="wrap">
+    <span class="eyebrow">Wallets</span>
+    <h2>Download</h2>
+    <p style="margin-top:14px">BTCQ Core: the desktop wallet (<code>bitcoin-qt</code>), the node (<code>bitcoind</code>) and the command-line tools, in one download.</p>
+    <div class="dl">
+      <div class="dlc live">
+        <h3>Mainnet <span class="badge test">Live since 20 Dec 2026</span></h3>
+        <p class="notice"><b>Mandatory update (23 Dec 2026):</b> every node and pool must upgrade to this build. It fixes a merged-mining consensus issue and the transaction index. <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261223">Release notes</a>.</p>
+        <p>The BTCQ network. Mining opened on Sunday 20 December 2026 at 16:00 UTC, with no premine. These builds start on mainnet by themselves and find peers through <code>seed.btcquantumproof.com</code>. Follow the chain on the <a href="https://mainnet.btcquantumproof.com">mainnet explorer</a>.</p>
+        <div class="scroll">
+        <table>
+          <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-win64-setup.exe">.exe, 39 MB</a></td></tr>
+          <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-win64.zip">.zip, 41 MB</a></td></tr>
+          <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-x86_64-linux-gnu.tar.gz">.tar.gz, 42 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-arm64-macos-app.zip">.app, 18 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/mainnet-20261223/btcq-2ae9b37-x86_64-macos-app.zip">.app, 20 MB</a></td></tr>
+        </table>
+        </div>
+        <p class="small">The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, NiceHash) at the <a href="https://pool.btcquantumproof.com">mainnet pool</a>, <code>stratum+tcp://pool.btcquantumproof.com:3333</code> (port 4334 for rented hashrate), with your <code>btcq1z…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261220">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/5f54069">5f54069</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
+      </div>
+      <div class="dlc live">
+        <h3>Testnet <span class="badge off">For practice</span></h3>
+        <p>The public test network. Use it to try post-quantum addresses, get coins from the <a href="https://faucet.btcquantumproof.com">faucet</a> and mine. The network may be restarted.</p>
+        <div class="scroll">
+        <table>
+          <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-win64-setup.exe">.exe, 39 MB</a></td></tr>
+          <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-win64.zip">.zip, 41 MB</a></td></tr>
+          <tr><td>Linux <span class="muted">x86_64, Ubuntu 22.04 / Debian 12 or newer</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-x86_64-linux-gnu.tar.gz">.tar.gz, 42 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-arm64-macos-app.zip">.app, 18 MB</a></td></tr>
+          <tr><td>macOS <span class="muted">Intel, macOS 14+</span></td><td><a href="https://github.com/btcqproof/bitcoin/releases/download/testnet-20261213/btcq-b85bae6-x86_64-macos-app.zip">.app, 20 MB</a></td></tr>
+        </table>
+        </div>
+        <p class="small">These testnet builds start on the testnet by themselves (the mainnet builds above run it too, started with <code>-testnet4</code>). The wallet has no built-in miner: to mine, point any SHA-256 miner (Bitaxe, ASIC, or <code>cpuminer</code>) at the <a href="https://pool.btcquantumproof.com/testnet/">testnet pool</a> (ports 13333 and 14334) with your <code>tbtcq1…</code> address as the username. On macOS the app is not notarized by Apple yet: the first time, right-click the app and choose Open. Command-line builds for macOS, checksums and the signature are on the <a href="https://github.com/btcqproof/bitcoin/releases/tag/testnet-20261213">GitHub release</a> (build <a href="https://github.com/btcqproof/bitcoin/commit/b85bae6">b85bae6</a>), signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>.</p>
+      </div>
+    </div>
+    <div class="dlc live" id="electrum" style="margin-top:clamp(20px,3vw,40px)">
+      <h3>Electrum-BTCQ <span class="badge test">Light wallet, new</span></h3>
+      <p>A light wallet that does not download the chain: it starts in seconds and connects to <code>electrum.btcquantumproof.com</code>. It creates and spends the same post-quantum <code>btcq1z…</code> addresses as BTCQ Core (ML-DSA-65), from a 12-word seed, and the same keys give the same addresses in both. It is a fork of Electrum 4.9.0 and is not affiliated with the Electrum developers. Lightning, multisig and hardware wallets are not available yet.</p>
+      <div class="scroll">
+      <table>
+        <tr><td>Windows <span class="muted">64-bit installer</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-setup.exe">.exe, 50 MB</a></td></tr>
+        <tr><td>Windows <span class="muted">64-bit, no installer</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-portable.exe">.exe, 67 MB</a></td></tr>
+        <tr><td>Linux <span class="muted">x86_64 AppImage</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-x86_64.AppImage">.AppImage, 82 MB</a></td></tr>
+        <tr><td>macOS <span class="muted">Apple Silicon (M1 and newer), macOS 12+</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-arm64-macos-app.zip">.app, 67 MB</a></td></tr>
+        <tr><td>macOS <span class="muted">Intel, macOS 12+</span></td><td><a href="https://github.com/btcqproof/electrum/releases/download/btcq-1.0.0/Electrum-BTCQ-1.0.0-x86_64-macos-app.zip">.app, 68 MB</a></td></tr>
+      </table>
+      </div>
+      <p class="small">It starts on mainnet; start it with <code>--testnet</code> (or the Testnet shortcut on Windows) for the testnet. Write down your seed: it is the only backup. Windows may warn that the app is unknown: choose More info, then Run anyway. On macOS the app is not notarized by Apple yet: the first time, right-click it and choose Open. Checksums and the signature are on the <a href="https://github.com/btcqproof/electrum/releases/tag/btcq-1.0.0">GitHub release</a>, signed with the release key <code>3AA4 F08F FBCA FF6B 2935 E60B 6DDA A196 128A E3E7</code>. Source: <a href="https://github.com/btcqproof/electrum">btcqproof/electrum</a>, server: <a href="https://github.com/btcqproof/electrumx">btcqproof/electrumx</a>.</p>
+    </div>
+    <div class="dlc live" id="webwallet" style="margin-top:clamp(20px,3vw,40px)">
+      <h3>Web wallet <span class="badge test">In your browser, new</span></h3>
+      <p>Nothing to install: open <a href="wallet/"><b>btcquantumproof.com/wallet</b></a>. Keys are made and used only in your browser (ML-DSA-65 compiled to WebAssembly from the same code as BTCQ Core); the seed is stored encrypted with your password and never sent anywhere. It uses the same 12-word seeds as Electrum-BTCQ, so you can open the same wallet in either. Good for small amounts; for savings, use BTCQ Core or Electrum-BTCQ. The testnet version is at <a href="wallet/?net=testnet">wallet/?net=testnet</a>. Source: <a href="https://github.com/btcqproof/website/tree/main/wallet">wallet/</a>.</p>
+      <p><a class="btn" href="wallet/">Open the web wallet</a></p>
+    </div>
+    <div class="dlc live" id="swap" style="margin-top:clamp(20px,3vw,40px)">
+      <h3>BTC ⇄ BTCQ atomic swaps <span class="badge test">Peer to peer, new</span></h3>
+      <p>Swap directly with another person, with no exchange and no custodian: <a href="swap/"><b>btcquantumproof.com/swap</b></a>. Each side locks coins in an on-chain contract (P2WSH on Bitcoin, post-quantum P2QSH on BTCQ); claiming one side reveals the secret that unlocks the other, and if a swap stops, both get refunds. Experimental software: read the risks on the page before you use it. Offers can be shared as a link or posted on a public board over Nostr. Everything runs in your browser. Try it first on the testnet: <a href="swap/?net=testnet">swap/?net=testnet</a> (with Bitcoin testnet4). Source: <a href="https://github.com/btcqproof/website/tree/main/swap">swap/</a>.</p>
+      <p><a class="btn" href="swap/">Open BTCQ Swap</a></p>
+    </div>
+  </div>
+</section>

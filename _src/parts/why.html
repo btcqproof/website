@@ -1,0 +1,23 @@
+<section class="band" id="why">
+  <div class="wrap">
+    <span class="eyebrow">Why BTCQ</span>
+    <h2>A large quantum computer could forge today's Bitcoin signatures</h2>
+    <div class="two">
+      <div>
+        <p>Bitcoin protects coins with ECDSA and Schnorr signatures on the secp256k1 curve. Shor's algorithm, run on a large fault-tolerant quantum computer, could work out a private key from its public key.</p>
+        <p>Any coin whose public key is already visible on the chain would be exposed: early pay-to-public-key outputs, reused addresses and Taproot outputs. Several million BTC sit in outputs like these.</p>
+        <p>Fixing Bitcoin itself needs a soft fork, new address types and every holder moving their coins in time. BTCQ starts without that legacy. The goal is that, from its first block, coins can be spent only with post-quantum signatures.</p>
+        <p>Mining and hashing stay on SHA-256. Grover's algorithm only halves its strength, which still leaves 128 bits of security.</p>
+      </div>
+      <div class="attack" aria-label="How a quantum attack works, and how BTCQ answers it">
+        <div class="step"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="10" width="36" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11 22h22M11 28h14" stroke="currentColor" stroke-width="2.5"/></svg><div><b>Public key on the chain</b><span>Revealed when coins are spent, or held in the output itself</span></div></div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="step"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="5" fill="currentColor"/><ellipse cx="22" cy="22" rx="18" ry="7" fill="none" stroke="currentColor" stroke-width="2.2"/><ellipse cx="22" cy="22" rx="18" ry="7" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(60 22 22)"/><ellipse cx="22" cy="22" rx="18" ry="7" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(-60 22 22)"/></svg><div><b>Shor's algorithm</b><span>Solves the elliptic-curve discrete logarithm</span></div></div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="step bad"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="15" cy="22" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M23 22h17M34 22v7M39 22v5" stroke="currentColor" stroke-width="2.5"/></svg><div><b>Private key recovered</b><span>An attacker can sign and move the coins</span></div></div>
+        <div class="arrow" aria-hidden="true">BTCQ</div>
+        <div class="step good"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4l15 6v11c0 9-6.5 16-15 19-8.5-3-15-10-15-19V10z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 22l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3"/></svg><div><b>Post-quantum signatures</b><span>Lattice and hash-based schemes with no known quantum shortcut</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>

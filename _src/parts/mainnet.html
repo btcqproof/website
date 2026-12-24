@@ -1,0 +1,22 @@
+<section class="band" id="mainnet" aria-labelledby="mn-title">
+  <div class="wrap">
+    <div class="mn-head">
+      <div><span class="eyebrow">Mining</span><h2 id="mn-title">Mainnet is live</h2></div>
+      <a href="https://mainnet.btcquantumproof.com/">Open the mainnet explorer →</a>
+    </div>
+    <p style="margin-top:14px">Mining opened on Sunday 20 December 2026 at 16:00 UTC. There was no premine: every BTCQ comes from a mined block.</p>
+    <div class="mn-stats" aria-live="polite">
+      <div><b id="mn-height">–</b><span>block height</span></div>
+      <div><b id="mn-hash">–</b><span>network hashrate</span></div>
+      <div><b id="mn-diff">–</b><span>difficulty</span></div>
+      <div><b id="mn-last">–</b><span>last block</span></div>
+      <div><b id="mn-mined">–</b><span>BTCQ mined so far</span></div>
+    </div>
+    <div class="mn-steps">
+      <div class="mn-step"><span class="n">1</span><h3>Get the wallet</h3><p>Install BTCQ Core for Windows, macOS or Linux. It starts on mainnet and gives you a post-quantum <code>btcq1z…</code> address.</p><a class="btn solid" href="#download">Download</a></div>
+      <div class="mn-step"><span class="n">2</span><h3>Point a miner at a pool</h3><p>Any SHA-256 miner works: Bitaxe, ASIC or rented hashrate. Use your <code>btcq1z…</code> address as the username.</p><p class="strat"><code>stratum+tcp://pool.btcquantumproof.com:3333</code></p><a class="btn" href="https://pool.btcquantumproof.com/">Pool setup</a> <a class="mn-more" href="https://mainnet.btcquantumproof.com/pools">All pools and their share →</a></div>
+      <div class="mn-step"><span class="n">3</span><h3>Follow the chain</h3><p>Look up blocks, transactions and your address on the explorer. Mined coins can be spent after 100 confirmations.</p><a class="btn" href="https://mainnet.btcquantumproof.com/">Explorer</a></div>
+    </div>
+    <p class="mn-note">Bitcoin pools can merge-mine BTCQ (AuxPoW, chain ID <code>0x7333</code>): see the <a href="https://github.com/btcqproof/bitcoin/blob/btcq/doc/btcq/merged-mining.md">merged mining guide</a>. Want to practise first? Use the <a href="https://testnet.btcquantumproof.com">testnet</a>.</p>
+  </div>
+</section>

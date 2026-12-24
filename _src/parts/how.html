@@ -1,0 +1,36 @@
+<section class="band mistband" id="how">
+  <div class="wrap">
+    <span class="eyebrow">How</span>
+    <h2>What changes, and what stays Bitcoin</h2>
+    <div class="cols">
+      <div>
+        <h3>Post-quantum signatures</h3>
+        <ul>
+          <li>A new witness version for quantum-safe outputs</li>
+          <li>ML-DSA-65 (NIST FIPS 204, security level 3), a lattice-based scheme</li>
+          <li>SLH-DSA (NIST FIPS 205), hash-based, as a conservative option</li>
+          <li>ECDSA and Schnorr spending switched off</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bitcoin's proven rules</h3>
+        <ul>
+          <li>Same supply schedule: 50 coins per block, halving every 210,000 blocks</li>
+          <li>SHA-256d proof of work and 10-minute blocks</li>
+          <li>The UTXO model and Bitcoin Script</li>
+          <li>SegWit and Taproot active from block 1</li>
+        </ul>
+      </div>
+      <div>
+        <h3>A clean, fair start</h3>
+        <ul>
+          <li>A new genesis block, not a copy of Bitcoin's history</li>
+          <li>The genesis output is OP_RETURN and can never be spent</li>
+          <li>No premine, no presale, no airdrop</li>
+          <li>Every coin is created by mining</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note"><b>The trade-off:</b> post-quantum signatures are larger. An ML-DSA-65 signature is 3,309 bytes, where a Schnorr signature is 64, so a payment takes about 1,450 vbytes instead of about 150. The block weight limit is 16M, four times Bitcoin's, to make room for them.</p>
+  </div>
+</section>
