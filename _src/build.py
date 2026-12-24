@@ -278,7 +278,7 @@ def mining():
       <div>
         <p>BTCQ accepts AuxPoW: a Bitcoin block header whose coinbase commits to a BTCQ block. A Bitcoin pool can add BTCQ to the work it already does, with the same hashrate and no extra hash cost: every share is checked against both targets, and Bitcoin mining is unchanged.</p>
         <p>Your miners get a second chain from the same work. It uses the Namecoin format that merge-mining pools already support, so if you merge-mine Namecoin today, BTCQ is a new entry in the same list.</p>
-        <p>Every node and pool must run the <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261223">23 Dec 2026 build</a>, which enforces the merged-mining header.</p>
+        <p>Every node and pool must run the <a href="https://github.com/btcqproof/bitcoin/releases/tag/mainnet-20261223">23 Dec 2026 build</a> or newer, which enforces the merged-mining header.</p>
         <div class="ctas"><a class="btn solid" href="{MM_GUIDE}">Merged mining guide</a><a class="btn" href="{DC_URL}" target="_blank" rel="noopener">Talk to us on Discord</a></div>
       </div>
       <dl class="spec">
