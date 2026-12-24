@@ -346,6 +346,35 @@ def learn():
          head + part('why') + part('how') + part('params') + part('genesis') + part('roadmap') + part('end'))
 
 
+# ---- the same menu for the other BTCQ sites (explorers, pool, faucet, testnet page) ----
+# assets/sub/nav.js writes the menu at the top of their pages; assets/sub/theme.css restyles them.
+SITE = 'https://btcquantumproof.com'
+
+
+def absolute(href):
+    return SITE + href if href.startswith('/') else href
+
+
+def subnav():
+    out = []
+    for label, items in MENU:
+        links = []
+        for it in items:
+            if it is None:
+                links.append('<hr>')
+            else:
+                href, title, desc = it
+                links.append(f'<a href="{absolute(href)}"><b>{title}</b><span>{desc}</span></a>')
+        out.append(f'<div class="bq-dd"><button type="button" aria-expanded="false">{label}</button><div class="bq-sub">{"".join(links)}</div></div>')
+    html = f'''<header class="bq-nav"><div class="bq-wrap"><a class="bq-logo" href="{SITE}/"><img src="/_new/brand/btcq-logo.svg" alt="BTCQ, Bitcoin Quantum Proof" width="135" height="40"></a><span class="bq-flag" hidden></span><button class="bq-tog" type="button" aria-expanded="false" aria-label="Menu"><span></span></button><nav class="bq-menu" aria-label="Main">{"".join(out)}<a class="bq-top" href="{GH_URL}">GitHub</a><span class="bq-soc"><a class="bq-si" href="{X_URL}" target="_blank" rel="noopener" aria-label="BTCQ on X" title="X">{X}</a><a class="bq-si" href="{DC_URL}" target="_blank" rel="noopener" aria-label="BTCQ on Discord" title="Discord">{DC}</a><a class="bq-si" href="{BT_URL}" target="_blank" rel="noopener" aria-label="BTCQ on Bitcointalk" title="Bitcointalk">{BT}</a></span><a class="bq-cta" href="{SITE}/download/">Get the wallet</a></nav></div></header>'''
+    import json
+    with open(os.path.join(ROOT, '_src', 'subnav.tmpl.js')) as f:
+        js = f.read().replace('__MENU__', json.dumps(html))
+    os.makedirs(os.path.join(ROOT, 'assets', 'sub'), exist_ok=True)
+    with open(os.path.join(ROOT, 'assets', 'sub', 'nav.js'), 'w') as f:
+        f.write(js)
+
+
 if __name__ == '__main__':
-    home(); download(); mining(); ecosystem(); learn()
+    home(); download(); mining(); ecosystem(); learn(); subnav()
     print('built index.html, download/, mining/, ecosystem/, learn/')
