@@ -88,6 +88,7 @@
         <p class="small dim" id="new-terms"></p>
       </div>
 
+      <div class="side-col">
       <div class="card book">
         <div class="card-head"><h2>Order book</h2><span class="small muted" id="board-status">Connecting…</span></div>
         <div class="bookhead"><span>Rate (BTC per BTCQ)</span><span>Amount (BTCQ)</span><span>Total (BTC)</span><span></span></div>
@@ -97,15 +98,15 @@
         <p id="board-empty" class="muted small empty">No open offers yet. Set your amounts and create the first one.</p>
         <p class="small dim">Offers are posted by users over Nostr and are not checked. Each offer is taken whole. As the taker you always lock second, after the other side's coins are confirmed.</p>
       </div>
-    </div>
-
-    <div class="card" id="swaps-card">
-      <div class="card-head"><h2>Your swaps</h2>
-        <div class="row tight"><button class="ghost small" id="b-notify" title="Get a notification from this browser when a swap needs you">Browser notifications: off</button><button class="ghost small" id="b-backup-all">Download backup</button>
-          <label class="ghost small btn-file">Restore backup<input type="file" id="i-import" accept="application/json,.json" hidden></label></div>
+      <div class="card" id="swaps-card">
+        <div class="card-head"><h2>Your swaps</h2>
+          <div class="row tight"><button class="ghost small" id="b-notify" title="Get a notification from this browser when a swap needs you">Browser notifications: off</button><button class="ghost small" id="b-backup-all">Download backup</button>
+            <label class="ghost small btn-file">Restore backup<input type="file" id="i-import" accept="application/json,.json" hidden></label></div>
+        </div>
+        <table class="swaps"><tbody id="swaps"></tbody></table>
+        <p id="swaps-empty" class="muted small">No swaps in this browser yet.</p>
       </div>
-      <table class="swaps"><tbody id="swaps"></tbody></table>
-      <p id="swaps-empty" class="muted small">No swaps in this browser yet.</p>
+      </div>
     </div>
 
     <div class="how">

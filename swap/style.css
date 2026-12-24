@@ -175,7 +175,10 @@ button.wide{width:100%;justify-content:center;margin-top:16px;padding:14px;font-
 .side{display:flex;flex-direction:column;gap:1px;padding:4px 0}
 .spread{text-align:center;font-size:12px;color:var(--dim);padding:8px;border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule);margin:4px 0}
 .book .empty{text-align:center;padding:40px 10px}
-#swaps-card{margin-top:4px}
+#swaps-card{margin-top:16px}
+.side-col{display:grid;gap:0;min-width:0}
+#swaps-card .card-head{flex-wrap:wrap;gap:8px}
+#swaps-card .swaps{display:block;overflow-x:auto}
 .sitenav{display:flex;gap:4px;margin-left:18px}
 .sitenav a{color:var(--soft);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
 .sitenav a:hover{color:var(--ink);background:rgba(11,21,32,.04)}
