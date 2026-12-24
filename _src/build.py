@@ -129,9 +129,15 @@ def page(path, title, desc, body, extra_head=''):
 <meta property="og:image" content="https://btcquantumproof.com/og-2026.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="BTCQ: Bitcoin, quantum-proof from block 0">
+<meta property="og:site_name" content="BTCQ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@btcqproof">
+<meta name="twitter:title" content="{full_title}">
+<meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="https://btcquantumproof.com/og-2026.png">
+<meta name="twitter:image:alt" content="BTCQ: Bitcoin, quantum-proof from block 0">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/brand/btcq-mark.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0B1520">
