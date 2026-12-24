@@ -257,3 +257,11 @@ a.card:hover{border-color:var(--o);color:var(--navy);box-shadow:0 18px 40px -24p
 .spec dt:last-of-type,.spec dd:last-of-type{border-bottom:0}
 @media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.spec{grid-template-columns:minmax(0,1fr)}.spec dt{border-bottom:0;padding-bottom:4px}}
+
+/* long text pages */
+.prose{max-width:760px}
+.prose h1{font-size:clamp(32px,4.4vw,44px);margin:0 0 8px}
+.prose h2{font-size:22px;margin:34px 0 8px}
+.prose p,.prose li{color:var(--soft)}
+.prose .date{color:var(--mute);margin:0 0 24px}
+.prose a{color:var(--o-ink)}

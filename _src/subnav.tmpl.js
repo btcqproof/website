@@ -1,7 +1,9 @@
 /* The btcquantumproof.com menu, for the other BTCQ sites. Load it right after <body>, without defer:
    it writes the menu in place, so the page does not jump. Built by _src/build.py. */
 (function () {
-  document.write(__MENU__);
+  // The menu's logo: /brand/ on btcquantumproof.com, /_brand/brand/ on the other BTCQ sites.
+  var h = location.hostname, sub = /\.btcquantumproof\.com$/.test(h) && h !== "www.btcquantumproof.com" && !/^new\./.test(h);
+  document.write(__MENU__.replace("/_new/brand/", sub ? "/_brand/brand/" : "/brand/"));
   var NEW = /(^|\.)?[a-z]*new\.btcquantumproof\.com$/.test(location.hostname);
   // Preview hosts (mainnetnew., poolnew., ...): keep visitors inside the preview.
   var MAP = {"btcquantumproof.com": "new", "www.btcquantumproof.com": "new", "mainnet.btcquantumproof.com": "mainnetnew",

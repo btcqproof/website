@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+html,body{margin:0}body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;color:#0B1520;background:#fff;position:relative}
+.bg{position:absolute;right:-120px;top:-120px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0%,#FFF3E6 64%,#FFE9D2 100%)}
+.mark{position:absolute;right:70px;top:115px;width:400px}
+.l{position:absolute;left:72px;top:56px;width:640px}
+.logo{height:72px}
+.pill{display:inline-flex;align-items:center;gap:10px;margin-top:46px;padding:9px 16px;border-radius:999px;background:#FFF3E6;color:#8A3F00;font-size:21px;font-weight:600}
+.pill i{width:11px;height:11px;border-radius:50%;background:#FD7D01}
+h1{font:800 66px/1.02 Montserrat,sans-serif;letter-spacing:-.025em;margin:22px 0 0}
+p{font-size:25px;line-height:1.45;color:#4A5563;margin:22px 0 0;max-width:600px}
+.foot{position:absolute;left:0;right:0;bottom:0;height:64px;background:#0B1520;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 72px;font-size:21px}
+.foot b{font-weight:600}.foot span{color:#9AA5B4}
+</style></head><body>
+<div class="bg"></div><img class="mark" src="/brand/btcq-mark.svg">
+<div class="l"><img class="logo" src="/brand/btcq-logo.svg"><br><span class="pill"><i></i><span id="pill">Mainnet live since 20 Dec 2026 · no premine</span></span>
+<h1 id="h">Bitcoin,<br>quantum-proof<br>from block 0.</h1>
+<p id="p">Bitcoin's rules, ML-DSA-65 post-quantum signatures, SHA-256 mining.</p></div>
+<div class="foot"><b id="u">btcquantumproof.com</b><span>Open source · MIT licence · Built on Bitcoin Core</span></div>
+<script>
+const q=new URLSearchParams(location.search);
+if(q.get('net')==='testnet'){pill.textContent='Public test network';h.innerHTML='Try post-quantum<br>Bitcoin.';p.textContent='Get test coins, mine and send ML-DSA-65 transactions on the BTCQ testnet.';u.textContent='testnet.btcquantumproof.com'}
+</script></body></html>

@@ -150,7 +150,7 @@ def page(path, title, desc, body, extra_head=''):
 </body>
 </html>
 '''
-    out = os.path.join(ROOT, path, 'index.html')
+    out = os.path.join(ROOT, path if path.endswith('.html') else os.path.join(path, 'index.html'))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w') as f:
         f.write(html)
@@ -375,6 +375,12 @@ def subnav():
         f.write(js)
 
 
+def privacy():
+    body = part('privacy')
+    page('privacy.html', 'Privacy and contact', 'How btcquantumproof.com handles visitor data, and how to contact the BTCQ project.',
+         f'<section class="band"><div class="wrap prose">{body}</div></section>\n')
+
+
 if __name__ == '__main__':
-    home(); download(); mining(); ecosystem(); learn(); subnav()
+    home(); download(); mining(); ecosystem(); learn(); privacy(); subnav()
     print('built index.html, download/, mining/, ecosystem/, learn/')

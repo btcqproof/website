@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css"><style>
+html,body{margin:0}body{overflow:hidden;font-family:Inter,sans-serif;background:#0B1520;color:#fff;position:relative}
+.c{position:absolute;border-radius:50%;background:radial-gradient(circle,#FD7D01 0%,rgba(253,125,1,.0) 68%);opacity:.32}
+.g{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1.3px,transparent 1.4px);background-size:34px 34px}
+.t{position:absolute;font:800 52px/1.05 Montserrat,sans-serif;letter-spacing:-.02em}
+.t span{color:#FD7D01}
+.s{position:absolute;font-size:22px;color:#C9D1DB}
+.mk{position:absolute}
+</style></head><body><div class="g"></div><div class="c" id="c"></div><img class="mk" id="mk" src="/brand/btcq-mark.svg"><div class="t" id="t">Bitcoin, <span>quantum-proof</span><br>from block 0.</div><div class="s" id="s">ML-DSA-65 signatures · SHA-256 · merge-mined with Bitcoin</div>
+<script>
+const W=innerWidth,H=innerHeight;document.body.style.width=W+'px';document.body.style.height=H+'px';
+const k=W/1500;
+Object.assign(c.style,{width:900*k+'px',height:900*k+'px',right:-250*k+'px',top:(H/2-450*k)+'px'});
+Object.assign(mk.style,{width:300*k+'px',right:150*k+'px',top:(H/2-150*k)+'px'});
+Object.assign(t.style,{left:90*k+'px',top:(H/2-80*k)+'px',fontSize:62*k+'px'});
+Object.assign(s.style,{left:90*k+'px',top:(H/2+70*k)+'px',fontSize:23*k+'px'});
+</script></body></html>
