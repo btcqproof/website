@@ -11,7 +11,7 @@ code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size
 .badge{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--green);color:var(--green)}
 .badge.test{border-color:var(--orange);color:var(--orange)}
 .conn{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--soft)}
-.conn i{width:9px;height:9px;border-radius:50%;background:#f2c4bd;display:inline-block}
+.conn i{width:9px;height:9px;border-radius:50%;background:#c9ced4;display:inline-block}
 .conn.on i{background:var(--green)}
 .notice{margin:14px auto 0;max-width:760px;width:calc(100% - 28px);font-size:13.5px;color:var(--soft);background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
 main{width:calc(100% - 28px);max-width:760px;margin:18px auto;flex:1}

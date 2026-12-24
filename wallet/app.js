@@ -123,7 +123,7 @@ function lock() {
   wallet = null; if (client) { client.onClose = null; client.close(); client = null; }
   state = { height: 0, utxos: [], history: [], used: [0, 0], addrs: new Map(), recv: null };
   $('showseed').hidden = true; $('showseed').replaceChildren();
-  setConn(false, 'offline');
+  setConn(false, 'connects when a wallet is open');
   if (localStorage.getItem(STORE)) show('unlock');
 }
 function touch() {

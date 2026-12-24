@@ -104,7 +104,7 @@ FOOTER = f'''<footer>
       <span><a href="/download/">Download</a> · <a href="/mining/">Mining</a> · <a href="/ecosystem/">Ecosystem</a> · <a href="/learn/">Learn</a> · <a href="/swap/">Swap</a> · <a href="/wallet/">Web wallet</a> · <a href="https://mainnet.btcquantumproof.com/">Explorer</a></span>
       <span>MIT licensed. Built on Bitcoin Core, © The Bitcoin Core developers. Not affiliated with the Bitcoin Core project.</span>
       <span>Experimental software, provided as is. Nothing on this site is financial advice. Review and audits are welcome.</span>
-      <span><a href="/privacy.html">Privacy and contact</a> · <a href="{X_URL}" target="_blank" rel="noopener">X</a> · <a href="{DC_URL}" target="_blank" rel="noopener">Discord</a> · <a href="{BT_URL}" target="_blank" rel="noopener">Bitcointalk</a> · <a href="https://github.com/btcqproof/bitcoin">GitHub</a></span>
+      <span><a href="/privacy.html">Privacy and contact</a> · <a href="/brand/">Brand and logos</a> · <a href="{X_URL}" target="_blank" rel="noopener">X</a> · <a href="{DC_URL}" target="_blank" rel="noopener">Discord</a> · <a href="{BT_URL}" target="_blank" rel="noopener">Bitcointalk</a> · <a href="https://github.com/btcqproof/bitcoin">GitHub</a></span>
     </div>
   </div>
 </footer>'''
@@ -375,6 +375,36 @@ def subnav():
         f.write(js)
 
 
+BRAND_FILES = [
+    ('Logo', 'btcq-logo.svg', 'Full logo for light backgrounds', [('SVG', 'btcq-logo.svg'), ('PNG on white', 'btcq-wordmark-light-bg-1000x400.png')], False),
+    ('Logo, dark', 'btcq-logo-dark.svg', 'Full logo for dark backgrounds', [('SVG', 'btcq-logo-dark.svg'), ('PNG on navy', 'btcq-wordmark-dark-bg-1000x400.png')], True),
+    ('Mark', 'btcq-mark.svg', 'The symbol alone, transparent background', [('SVG', 'btcq-mark.svg'), ('PNG 512', 'btcq-logo-512.png'), ('PNG 1024', 'btcq-logo-1024.png')], False),
+    ('Avatar', 'btcq-avatar-1024.png', 'Profile picture for X, Discord, GitHub, Telegram', [('PNG 1024×1024', 'btcq-avatar-1024.png')], False),
+    ('X header', 'x-header-1500x500.png', 'Header image for the X profile', [('PNG 1500×500', 'x-header-1500x500.png')], True),
+    ('Discord banner', 'discord-banner-960x540.png', 'Server banner and invite background', [('PNG 960×540', 'discord-banner-960x540.png')], True),
+]
+
+
+def brand():
+    head = phead('Brand', 'Logos and images', 'The BTCQ logo, avatar and banners, free to use when you write about BTCQ or list it. Please keep the colours and proportions as they are.')
+    cards = ''
+    for title, preview, desc, files, dark in BRAND_FILES:
+        bg = '#0B1520' if dark else '#F6F7F8'
+        links = ''.join(f'<a href="/brand/{f}" download>{label}</a>' for label, f in files)
+        cards += (f'<div class="card"><div style="background:{bg};border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden">'
+                  f'<img src="/brand/{preview}" alt="{title}" style="max-width:80%;max-height:128px;width:auto;height:auto"></div>'
+                  f'<h3>{title}</h3><p>{desc}</p><div class="links">{links}</div></div>')
+    colours = ''.join(f'<div class="card"><div style="height:64px;border-radius:10px;background:{c};border:1px solid #E6E8EB"></div><h3>{n}</h3><p><code>{c}</code></p></div>'
+                      for n, c in [('Orange', '#FD7D01'), ('Navy', '#0B1520'), ('Orange text', '#B35400'), ('White', '#FFFFFF')])
+    body = f"""<section class="band"><div class="wrap">
+  <div class="ctas" style="margin-top:0"><a class="btn solid" href="/brand/btcq-brand-kit.zip" download>Download everything (.zip)</a></div>
+  <div class="cards">{cards}</div>
+  <div class="group"><h2>Colours</h2><p>Orange is for fills and the logo; for orange text on white use the darker orange. Headings are set in Montserrat, text in Inter.</p><div class="cards">{colours}</div></div>
+</div></section>
+"""
+    page('brand/', 'Brand', 'The BTCQ logo, avatar and banners to download: SVG and PNG.', head + body)
+
+
 def privacy():
     body = part('privacy')
     page('privacy.html', 'Privacy and contact', 'How btcquantumproof.com handles visitor data, and how to contact the BTCQ project.',
@@ -382,5 +412,5 @@ def privacy():
 
 
 if __name__ == '__main__':
-    home(); download(); mining(); ecosystem(); learn(); privacy(); subnav()
+    home(); download(); mining(); ecosystem(); learn(); privacy(); brand(); subnav()
     print('built index.html, download/, mining/, ecosystem/, learn/')
