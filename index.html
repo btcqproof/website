@@ -18,225 +18,248 @@
 <meta name="twitter:image" content="https://btcquantumproof.com/og.png">
 <meta name="twitter:title" content="BTCQ — Bitcoin Quantum Proof">
 <meta name="twitter:description" content="Bitcoin's rules with post-quantum ML-DSA signatures from block 0. No premine. Mainnet live since 20 December 2026: download the wallet and mine with any SHA-256 miner.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/btcq-mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0B1520">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* VOICE occasion: a project landing page, calm and precise, honest about its early stage
-   IDEA the genesis block itself, printed like a block header: real fields, real hash
-   PICTURE block 0 drawn solid on a lattice of points, future blocks as dashed outlines
-   COLOUR white, ink #0b0b10, signal green #00a862 as the full band behind the picture, mist #eafaf2; night #07130d
-   TYPE Space Grotesk 500/700 for display, Inter for text
-   LAYOUT title across the top, green picture band at full bleed, figures in one ruled row; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f5ee);--soft:light-dark(#4a4f57,#a9c2b5);--green:light-dark(#00a862,#19c779);--band:light-dark(#00a862,#0b3a24);--bandink:light-dark(#ffffff,#e8f5ee);--mist:light-dark(#eafaf2,#0c2016);--rule:light-dark(#d8e2dc,#1f3a2c);--code:light-dark(#f3f7f5,#0f2419)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* BTCQ identity: orange #FD7D01 and navy #0B1520 from the logo, on white.
+   Montserrat 700/800 for headings, Inter for text. Orange is a fill, never small text on white:
+   text accents use #B35400, and text on orange buttons is navy. */
+:root{color-scheme:light;--o:#FD7D01;--o-ink:#B35400;--o-soft:#FFF3E6;--o-mist:#FFF8F0;--navy:#0B1520;--ink:#0B1520;--soft:#4A5563;--mute:#5C6673;--rule:#E6E8EB;--gray:#F6F7F8;--code:#F3F4F6}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-@media(max-width:600px){html{scroll-padding-top:190px}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-a{color:inherit}
-h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,5.2vw,58px);font-weight:700;max-width:15em}
-h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;max-width:22em}
-h3{font-size:20px;font-weight:500;line-height:1.25}
-p{margin:0 0 14px;max-width:66ch}
-code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px}
-code{overflow-wrap:anywhere}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,#052a19 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.1);padding:12px max(5vw,16px);color:#eafff3}
-.nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font:700 20px "Space Grotesk",sans-serif;text-decoration:none;margin-right:auto}
-.logo svg{width:34px;height:34px}
-.logo .q{color:var(--green)}
-.nav nav{display:flex;gap:18px;flex-wrap:wrap}
-.nav nav a{text-decoration:none;color:#a9d9bf;font-size:15px;padding:8px 0}
-.nav nav a:hover{color:#ffffff}
-.nav .logo .q{color:#19c779}
-.top{background:radial-gradient(900px 520px at 85% 0%,#0f6e40 0%,rgba(15,110,64,0) 65%),radial-gradient(700px 400px at 0% 100%,#0a4a2c 0%,rgba(10,74,44,0) 70%),#052a19;color:#eafff3}
-.hero{padding-bottom:8px}
-.herogrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,5vw,72px);align-items:center}
-.top h1{color:#ffffff}
-.top .lead{color:rgba(234,255,243,.82)}
-.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:14.5px;font-weight:600;margin-bottom:22px}
-.pill i{width:9px;height:9px;border-radius:50%;background:#f7931a;flex:none}
-.top .btn.solid{background:#19c779;border-color:#19c779;color:#04210f}
-.top .btn{border-color:rgba(255,255,255,.55);color:#ffffff}
-.trust{display:flex;flex-wrap:wrap;gap:10px 26px;margin:30px 0 0;padding:0;list-style:none;font-size:14.5px;color:rgba(234,255,243,.85)}
+html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-y:scroll;scrollbar-gutter:stable}
+body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+a:hover{color:var(--o-ink)}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,68px);font-weight:800;line-height:1.02}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;max-width:22em}
+h3{font-size:19px;font-weight:700;line-height:1.3}
+p{margin:0 0 14px;max-width:68ch}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:5px}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(4vw,20px)}
+.eyebrow{display:block;font-size:13.5px;font-weight:600;color:var(--o-ink);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule);padding:12px max(4vw,20px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{display:block;margin-right:auto;line-height:0}
+.logo img{height:40px;width:auto}
+.nav nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:15px;font-weight:500}
+.nav nav a{text-decoration:none;padding:8px 0}
+.nav nav a.si{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:var(--gray);color:var(--navy)}
+.nav nav a.si:hover{background:var(--navy);color:#fff}
+.nav nav .soc{display:flex;gap:6px}
+.nav nav a.cta{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:10px;background:var(--o);color:var(--navy);font-weight:600}
+.nav nav a.cta:hover{background:#ff8f24;color:var(--navy)}
+
+/* buttons */
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:0 24px;border-radius:12px;font-weight:600;font-size:15.5px;text-decoration:none;border:1.5px solid var(--rule);background:#fff;color:var(--navy)}
+.btn:hover{border-color:var(--navy);color:var(--navy)}
+.btn.solid{background:var(--o);border-color:var(--o);color:var(--navy)}
+.btn.solid:hover{background:#ff8f24;border-color:#ff8f24}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.dark:hover{background:#1a2a3b;color:#fff}
+
+/* hero */
+.hero{padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,6vw,80px)}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,64px);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:var(--o-soft);color:#8A3F00;font-size:14px;font-weight:500;text-decoration:none;margin-bottom:26px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--o);flex:none;animation:live 2s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(253,125,1,.55)}70%{box-shadow:0 0 0 9px rgba(253,125,1,0)}100%{box-shadow:0 0 0 0 rgba(253,125,1,0)}}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--soft);margin-top:24px;max-width:56ch}
+.trust{display:flex;flex-wrap:wrap;gap:10px 24px;margin:30px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--soft)}
 .trust li{display:flex;align-items:center;gap:8px}
 .trust svg{width:18px;height:18px;flex:none}
-.gcard{background:rgba(4,24,14,.72);border:1px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);overflow:hidden}
-.gcard .gh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
-.gcard .gh b{font:700 24px/1 "Space Grotesk",sans-serif;color:#fff}
-.gcard .gh span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#a9d9bf}
-.gcard .gh span i{width:8px;height:8px;border-radius:50%;background:#19c779}
-.gcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0}
-.gcard dt,.gcard dd{margin:0;padding:11px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
-.gcard dt{color:#a9d9bf;font-size:14px}
-.gcard dd{color:#eafff3;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;overflow-wrap:anywhere;text-align:right}
-.gcard dd.hash{color:#7fe0b0}
-.gcard .gf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px}
-.gcard .gf a{color:#a9d9bf;font-size:14px}
-.copy2{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
-.copy2:hover{background:rgba(255,255,255,.08)}
-.top .fig{color:#eafff3;height:clamp(240px,27vw,360px)}
-.lead{font-size:clamp(17px,1.6vw,19px);color:var(--soft);margin-top:20px;max-width:58ch}
-.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--green);font-size:15.5px}
-.btn.solid{background:var(--green);color:#fff}
-html{overflow-y:scroll;scrollbar-gutter:stable}
-.btn:hover{filter:brightness(1.08)}
-.btn.xbtn{gap:9px;background:#ffffff;border-color:#ffffff;color:#000000}.btbtn{gap:9px;background:#f7931a;border-color:#f7931a;color:#ffffff}.dcbtn{gap:9px;background:#5865f2;border-color:#5865f2;color:#ffffff}.end .btn.xbtn{background:#ffffff;border-color:#ffffff;color:#000000}.end .btn.dcbtn{background:#5865f2;border-color:#5865f2;color:#ffffff}.dcbtn:hover{background:#4752c4;border-color:#4752c4;color:#fff}
-.nav nav a.si{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#eafff3;align-self:center}.nav nav a.si:hover{background:#ffffff;color:#000000}.nav nav a.si-dc:hover{background:#5865f2;color:#ffffff}.nav nav a.si-bt:hover{background:#f7931a;color:#ffffff}.nav nav a.si+a.si{margin-left:-8px}.nav nav .xf{display:inline-flex!important;align-items:center;gap:7px;background:#ffffff;color:#000000!important;font-weight:600!important;font-size:14px!important;line-height:1!important;padding:8px 14px!important;border-radius:999px;text-decoration:none!important;white-space:nowrap}.nav nav .xf:hover{background:#d9f7e7;color:#000!important}.nav nav .xf svg{flex:none}
+.art{position:relative;display:flex;justify-content:center}
+.art .disc{width:100%;max-width:440px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0%,var(--o-soft) 62%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #FBE3C8}
+.art .disc img{width:68%;height:auto}
+.chip{position:absolute;left:0;bottom:6%;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:0 14px 36px -14px rgba(11,21,32,.28),0 0 0 1px var(--rule);display:flex;flex-direction:column;gap:2px;text-decoration:none}
+.chip small{font-size:12px;color:var(--mute)}
+.chip b{font:500 19px/1.2 "JetBrains Mono",ui-monospace,Menlo,monospace}
+.chip span{font-size:12.5px;color:var(--mute)}
 
-.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-.fig{position:relative;height:clamp(300px,36vw,440px);max-width:1240px;margin:0 auto}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.pill i.live{background:#19c779;box-shadow:0 0 0 0 rgba(25,199,121,.6);animation:livepulse 2s infinite}
-@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(25,199,121,.55)}70%{box-shadow:0 0 0 9px rgba(25,199,121,0)}100%{box-shadow:0 0 0 0 rgba(25,199,121,0)}}
-@media (prefers-reduced-motion:reduce){.pill i.live{animation:none}}
+/* spec strip */
+.strip{background:var(--navy);color:#fff;padding:28px max(4vw,20px)}
+.strip .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px}
+.strip span{display:block;font-size:13px;color:#9AA5B4}
+.strip b{font:700 22px/1.25 Montserrat,sans-serif;white-space:nowrap}
+
+/* mainnet */
 .mn-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.mn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:22px}
-.mn-stats div{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--bg)}
-.mn-stats b{display:block;font:700 clamp(22px,2.4vw,28px)/1.15 "Space Grotesk",sans-serif;white-space:nowrap}
-.mn-stats span{color:var(--soft);font-size:14px}
-.mn-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:22px}
-.mn-step{border:2px solid var(--rule);border-radius:12px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
-.mn-step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:15px}
-.mn-step h3{margin:0}
+.mn-head a{font-weight:600;color:var(--o-ink);text-decoration:none}
+.mn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:24px}
+.mn-stats div{border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.mn-stats b{display:block;font:700 clamp(22px,2.4vw,28px)/1.2 Montserrat,sans-serif;white-space:nowrap}
+.mn-stats span{color:var(--mute);font-size:14px}
+.mn-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:18px;margin-top:22px}
+.mn-step{border:1px solid var(--rule);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.mn-step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--o-soft);color:var(--o-ink);font:700 16px Montserrat,sans-serif}
 .mn-step p{color:var(--soft);font-size:15.5px;margin:0}
-.mn-step code{font-size:12.5px;word-break:normal;overflow-wrap:anywhere}
-.mn-step .strat code{white-space:nowrap}
+.mn-step .strat code{white-space:nowrap;font-size:12.5px}
 @media (max-width:420px){.mn-step .strat code{white-space:normal}}
-.mn-step .btn{align-self:flex-start;margin-top:auto}
-.mn-more{margin-top:10px;font-size:14px;color:var(--green,#19c779);text-decoration:none}.mn-more:hover{text-decoration:underline}
-.mn-note{color:var(--soft);font-size:14px;margin-top:14px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));border-bottom:1px solid var(--rule)}
-.figs div{padding:22px max(2vw,12px);border-right:1px solid var(--rule)}
-.figs div:last-child{border-right:0}
-.figs b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
-.figs span{color:var(--soft);font-size:15px}
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:28px}
-.attack{display:grid;gap:10px}
-.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;border-radius:10px;background:var(--mist)}
-.step svg{width:44px;height:44px}
-.step b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
-.step span{color:var(--soft);font-size:14.5px}
-.arrow{justify-self:center;color:var(--soft);font-size:14px}
-.step.bad{background:light-dark(#fdecea,#2a1210)}
-.step.good{background:var(--band);color:var(--bandink)}
-.step.good span{color:inherit;opacity:.9}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:32px}
-.cols>div{border-top:3px solid var(--green);padding-top:18px}
-.cols h3{margin-bottom:10px}
-.cols ul{margin:0;padding-left:18px;color:var(--soft)}
-.cols li{margin-bottom:6px}
-.note{margin-top:28px;padding:16px 18px;border-radius:10px;background:var(--mist);max-width:none}
-.mistband{background:var(--mist)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;margin-top:26px;font-size:15.5px}
-th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-family:"Space Grotesk",sans-serif;font-weight:500;color:var(--soft)}
-td:first-child{font-weight:600}
-.block{margin-top:28px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
-.block .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:var(--ink);color:var(--bg)}
-.block .head b{font:700 20px "Space Grotesk",sans-serif}
-.msg{padding:22px 18px;font:500 clamp(18px,2.2vw,24px)/1.35 "Space Grotesk",sans-serif;background:var(--mist)}
-pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:18px 0 0}
-.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px;position:relative}
-.road>div{padding:0 18px 0 0;position:relative}
-.road .dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--green);background:var(--bg);position:relative;z-index:1;margin-bottom:16px}
-.road .done .dot{background:var(--green)}
-.road::before{content:"";position:absolute;left:0;right:0;top:10px;height:3px;background:var(--rule)}
-.road .tag{font-size:14px;font-weight:600;color:var(--green)}
-.road h3{margin:4px 0 8px}
-.road p{color:var(--soft);font-size:15.5px}
-.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);margin-top:30px}
-.faq h3{margin-bottom:8px}
-.faq p{color:var(--soft)}
-.dl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:30px;align-items:start}
-.dlc{border:2px solid var(--rule);border-radius:12px;padding:22px;background:var(--bg)}
-.dlc.live{border-color:var(--green)}
-.dlc h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-.notice{border:1px solid var(--green);border-left-width:4px;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
-.badge{display:inline-block;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 9px;border-radius:6px}
-.badge.test{background:#f7931a;color:#1a0f00}
-.badge.off{background:var(--rule);color:var(--ink)}
+.mn-step .btn{align-self:flex-start;margin-top:auto;min-height:44px}
+.mn-more{font-size:14px;color:var(--o-ink);text-decoration:none;font-weight:600}
+.mn-note{color:var(--soft);font-size:15px;margin-top:18px;max-width:none}
+
+/* download */
+.mistband{background:var(--gray)}
+.dl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,2.5vw,28px);margin-top:30px;align-items:start}
+.dlc{border:1px solid var(--rule);border-radius:18px;padding:clamp(20px,2.5vw,30px);background:#fff}
+.dlc h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:21px}
 .dlc p{color:var(--soft);font-size:15.5px}
+.notice{border-left:4px solid var(--o);background:var(--o-mist);border-radius:8px;padding:12px 14px;margin:6px 0 14px;color:var(--ink)!important}
+.notice a{color:var(--o-ink)}
+.badge{display:inline-block;font:600 12px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:6px 9px;border-radius:6px}
+.badge.test{background:var(--o-soft);color:#8A3F00}
+.badge.off{background:var(--gray);color:var(--mute)}
+.muted{color:var(--mute);font-weight:400}
+.small{font-size:14px!important}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:22px;font-size:15.5px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 14px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+td:first-child{font-weight:600}
 .dlc table{margin-top:14px}
 .dlc td:last-child{text-align:right;white-space:nowrap}
-.dlc .muted{color:var(--soft);font-weight:400}
-.dlc .small{font-size:14px;margin-top:14px}
-.dlc code{font-size:13px;word-break:break-all}
+.dlc td a{color:var(--o-ink);font-weight:600;text-decoration:none}
+.dlc td a:hover{text-decoration:underline}
 @media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
-.end{background:var(--band);color:var(--bandink)}
-.end .btn{border-color:var(--bandink);color:var(--bandink)}
-.end .btn.solid{background:var(--bandink);color:var(--band)}
-.end p{opacity:.92}
-footer{padding:28px max(5vw,16px);font-size:14.5px;color:var(--soft)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
-@media(max-width:900px){.herogrid{grid-template-columns:minmax(0,1fr)}.two,.faq{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}.road::before{display:none}}
-@media(max-width:600px){.nav nav{gap:14px}.nav nav a{font-size:14px}.road{grid-template-columns:minmax(0,1fr)}.figs div{border-right:0;border-bottom:1px solid var(--rule)}.gcard dl{grid-template-columns:minmax(0,1fr)}.gcard dt{border-bottom:0;padding-bottom:0}.gcard dd{text-align:left}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:400}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pulse{animation:none!important}}
-@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
-.pulse{animation:pulse 3.2s ease-in-out infinite}
+
+/* why / how */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start;margin-top:30px}
+.two p{color:var(--soft)}
+.attack{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;border-radius:14px;border:1px solid var(--rule)}
+.step svg{width:40px;height:40px;color:var(--navy)}
+.step b{display:block;font:700 16px Montserrat,sans-serif}
+.step span{color:var(--soft);font-size:14.5px}
+.arrow{justify-self:center;color:var(--mute);font-size:13px;font-weight:600;letter-spacing:.06em}
+.step.bad{background:#FDF0EE;border-color:#F6D5CF}
+.step.good{background:var(--navy);border-color:var(--navy);color:#fff}
+.step.good svg{color:var(--o)}
+.step.good span{color:#C9D1DB}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.cols>div{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:26px;border-top:4px solid var(--o)}
+.cols h3{margin-bottom:12px}
+.cols ul{margin:0;padding-left:18px;color:var(--soft)}
+.cols li{margin-bottom:7px}
+.cols li::marker{color:var(--o)}
+.note{margin-top:22px;padding:18px 20px;border-radius:14px;background:#fff;border:1px solid var(--rule);max-width:none;color:var(--soft)}
+.note b{color:var(--ink)}
+.stack td:nth-child(2){color:var(--ink)}
+.stack td:nth-child(3){color:var(--mute)}
+
+/* genesis */
+.block{margin-top:28px;border-radius:18px;overflow:hidden;background:var(--navy);color:#fff}
+.block .head{padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.12);font-size:13.5px;color:#9AA5B4;text-transform:uppercase;letter-spacing:.08em}
+.block .head b{font-weight:600}
+.msg{padding:24px 22px;font:700 clamp(18px,2.2vw,24px)/1.35 Montserrat,sans-serif}
+.gcard{margin-top:18px;border:1px solid var(--rule);border-radius:18px;background:#fff;overflow:hidden}
+.gcard .gh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.gcard .gh b{font:800 20px/1 Montserrat,sans-serif}
+.gcard .gh span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.gcard .gh span i{width:8px;height:8px;border-radius:50%;background:var(--o)}
+.gcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0}
+.gcard dt,.gcard dd{margin:0;padding:11px 20px;border-bottom:1px solid var(--rule)}
+.gcard dt{color:var(--mute);font-size:14px}
+.gcard dd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13.5px;overflow-wrap:anywhere;text-align:right}
+.gcard dd.hash{color:var(--o-ink)}
+.gcard .gf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px}
+.gcard .gf a{color:var(--o-ink);font-weight:600;font-size:14.5px;text-decoration:none}
+.copy2{min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--rule);background:#fff;color:var(--navy);font:600 14px Inter,sans-serif;cursor:pointer}
+.copy2:hover{border-color:var(--navy)}
+pre{background:var(--navy);color:#E6E9ED;padding:16px 18px;border-radius:12px;overflow-x:auto;margin:18px 0 0}
+pre code{background:none;padding:0;color:inherit}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;position:relative;gap:0 8px}
+.road>div{padding-right:18px;position:relative}
+.road .dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--o);background:#fff;position:relative;z-index:1;margin-bottom:16px}
+.road .done .dot{background:var(--o)}
+.road::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--rule)}
+.road .tag{font-size:13px;font-weight:600;color:var(--o-ink);text-transform:uppercase;letter-spacing:.05em}
+.road h3{margin:6px 0 8px}
+.road p{color:var(--soft);font-size:15px}
+
+/* faq */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.faq>div{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:24px}
+.faq h3{margin-bottom:8px}
+.faq p{color:var(--soft);margin:0}
+
+/* closing band and footer */
+.end{background:var(--navy);color:#fff}
+.end p{color:#C9D1DB}
+.end .btn{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+.end .btn:hover{border-color:#fff}
+.end .btn.solid{background:var(--o);border-color:var(--o);color:var(--navy)}
+footer{background:var(--navy);color:#9AA5B4;border-top:1px solid rgba(255,255,255,.1);padding:36px max(4vw,20px);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 48px;align-items:start}
+footer img{height:36px;width:auto}
+footer .fl{display:flex;flex-direction:column;gap:6px}
+footer a{color:#fff}
+footer a:hover{color:var(--o)}
+@media(max-width:900px){.herogrid,.two,.faq,.cols{grid-template-columns:minmax(0,1fr)}.art{max-width:380px;margin:0 auto;width:100%}.road{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}.road::before{display:none}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nav nav{gap:14px;font-size:14px}.nav nav .hide-s{display:none}.logo img{height:34px}.road{grid-template-columns:minmax(0,1fr)}.gcard dl{grid-template-columns:minmax(0,1fr)}.gcard dt{border-bottom:0;padding-bottom:0}.gcard dd{text-align:left}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400}.art{flex-direction:column;align-items:center}.chip{position:relative;left:auto;bottom:auto;margin-top:-34px}.art .disc{max-width:270px}.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.strip b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pill i{animation:none}}
 </style>
 </head>
 <body>
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="BTCQ home">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="btcqRing" x1="8" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#19c779"/><stop offset="1" stop-color="#008a50"/></linearGradient></defs><circle cx="30" cy="30" r="23.5" fill="none" stroke="url(#btcqRing)" stroke-width="5"/><path d="M48.6 42.4C52.4 47.2 55.8 53.6 61 61.6C54.6 58.4 48.3 54 42.4 48.6Z" fill="#008a50"/><g fill="none" stroke="#f7931a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17v26M22 17h9a6.5 6.5 0 0 1 0 13h-9M22 30h10.5a6.5 6.5 0 0 1 0 13H22"/><path d="M25.5 12v5M31 12v5M25.5 43v5M31 43v5"/></g><circle cx="13.4" cy="13.4" r="4.2" fill="#19c779" stroke="#ffffff" stroke-width="1.8"/></svg>
-      <span>BTC<span class="q">Q</span></span>
-    </a>
+    <a class="logo" href="#top"><img src="brand/btcq-logo.svg" alt="BTCQ, Bitcoin Quantum Proof" width="135" height="40"></a>
     <nav aria-label="Sections">
-      <a href="#why">Why</a><a href="#how">How</a><a href="#genesis">Genesis</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="https://mainnet.btcquantumproof.com/">Mainnet</a><a href="https://testnet.btcquantumproof.com">Testnet</a><a href="#download">Download</a><a href="swap/">Swap</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq">GitHub</a><a class="si" href="https://x.com/btcqproof" target="_blank" rel="noopener" aria-label="BTCQ on X" title="X"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="si si-dc" href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener" aria-label="BTCQ on Discord" title="Discord"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a><a class="si si-bt" href="https://bitcointalk.org/index.php?topic=5603540.0" target="_blank" rel="noopener" aria-label="BTCQ on Bitcointalk" title="Bitcointalk"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></a>
+      <a href="#why" class="hide-s">Why</a><a href="#how" class="hide-s">How</a><a href="#mainnet">Mining</a><a href="https://mainnet.btcquantumproof.com/">Explorer</a><a href="wallet/">Web wallet</a><a href="swap/">Swap</a><a href="#faq" class="hide-s">FAQ</a><a href="https://github.com/btcqproof/bitcoin/tree/btcq" class="hide-s">GitHub</a>
+      <span class="soc"><a class="si" href="https://x.com/btcqproof" target="_blank" rel="noopener" aria-label="BTCQ on X" title="X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="si" href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener" aria-label="BTCQ on Discord" title="Discord"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a><a class="si" href="https://bitcointalk.org/index.php?topic=5603540.0" target="_blank" rel="noopener" aria-label="BTCQ on Bitcointalk" title="Bitcointalk"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></a></span>
+      <a class="cta" href="#download">Get the wallet</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
-<section class="top">
-  <div class="band hero">
-    <div class="wrap herogrid">
-      <div>
-        <a class="pill" href="#mainnet" style="color:inherit;text-decoration:none"><i class="live" aria-hidden="true"></i><span>Mainnet live since 20 Dec 2026, 16:00 UTC<span id="hero-height"></span></span></a>
-        <h1>Bitcoin's design, built for quantum-safe signatures from block 0</h1>
-        <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. The code is open source; mainnet is live and a public testnet runs alongside it. Review and audits are welcome.</p>
-        <div class="ctas">
-          <a class="btn solid" href="#download">Download the wallet</a>
-          <a class="btn" href="https://pool.btcquantumproof.com/">Start mining</a>
-          <a class="btn" href="https://mainnet.btcquantumproof.com/">Mainnet explorer</a>
-          <a class="btn xbtn" href="https://x.com/btcqproof" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @btcqproof on X</a>
-      <a class="btn btbtn" href="https://bitcointalk.org/index.php?topic=5603540.0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg> Bitcointalk</a>
-        </div>
-        <ul class="trust">
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>Built on Bitcoin Core v32.1</li>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>Open source, MIT license</li>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#19c779"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#04210f" stroke-width="2.2"/></svg>ML-DSA-65 signatures (NIST FIPS 204)</li>
-        </ul>
+<section class="band hero">
+  <div class="wrap herogrid">
+    <div>
+      <a class="pill" href="#mainnet"><i aria-hidden="true"></i>Mainnet live since 20 Dec 2026 · no premine</a>
+      <h1>Bitcoin,<br>quantum-proof<br>from block 0.</h1>
+      <p class="lead">BTCQ is a new open-source blockchain built on Bitcoin Core. It keeps Bitcoin's rules: 21 million coins, 10-minute blocks, SHA-256 mining. It replaces the signatures a quantum computer could break with ML-DSA, the post-quantum signature standardised by NIST in FIPS 204. Review and audits are welcome.</p>
+      <div class="ctas">
+        <a class="btn solid" href="#download">Download the wallet</a>
+        <a class="btn dark" href="#mainnet">Start mining</a>
+        <a class="btn" href="https://mainnet.btcquantumproof.com/">Explorer</a>
       </div>
-      <aside class="gcard" aria-label="The BTCQ genesis block">
-        <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Mainnet genesis, 20 Dec 2026</span></div>
-        <dl id="gkv"></dl>
-        <div class="gf"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">View on the explorer</a> <a href="#genesis">Read its headline</a><button class="copy2" id="copyhash" type="button">Copy hash</button></div>
-      </aside>
+      <ul class="trust">
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FFF3E6"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#B35400" stroke-width="2.2"/></svg>Built on Bitcoin Core v32.1</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FFF3E6"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#B35400" stroke-width="2.2"/></svg>Open source, MIT licence</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FFF3E6"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#B35400" stroke-width="2.2"/></svg>ML-DSA-65 (NIST FIPS 204)</li>
+      </ul>
+    </div>
+    <div class="art">
+      <div class="disc"><img src="brand/btcq-mark.svg" alt="" width="300" height="290"></div>
+      <a class="chip" href="https://mainnet.btcquantumproof.com/"><small>Latest block</small><b id="hero-block">#…</b><span id="hero-ago">mainnet</span></a>
     </div>
   </div>
-  <div class="fig" aria-label="The BTCQ mainnet chain: genesis block 0 and the blocks mined after it"><svg id="chain" role="img" aria-label="Genesis block 0 drawn on a lattice of points, followed by the next mined blocks"></svg></div>
 </section>
 
-<div class="figs wrap" role="list">
-  <div role="listitem"><b>21,000,000</b><span>maximum supply</span></div>
-  <div role="listitem"><b>10 min</b><span>target block time</span></div>
-  <div role="listitem"><b>210,000</b><span>blocks between halvings</span></div>
-  <div role="listitem"><b>0</b><span>coins premined</span></div>
-</div>
+<section class="strip" aria-label="Key figures">
+  <div class="wrap">
+    <div><span>Signatures</span><b>ML-DSA-65</b></div>
+    <div><span>Proof of work</span><b>SHA-256d</b></div>
+    <div><span>Maximum supply</span><b>21,000,000</b></div>
+    <div><span>Block reward</span><b>50 BTCQ</b></div>
+    <div><span>Premine</span><b>None</b></div>
+  </div>
+</section>
 
 <section class="band" id="mainnet" aria-labelledby="mn-title">
   <div class="wrap">
     <div class="mn-head">
-      <h2 id="mn-title">Mainnet is live</h2>
+      <div><span class="eyebrow">Mining</span><h2 id="mn-title">Mainnet is live</h2></div>
       <a href="https://mainnet.btcquantumproof.com/">Open the mainnet explorer →</a>
     </div>
     <p style="margin-top:14px">Mining opened on Sunday 20 December 2026 at 16:00 UTC. There was no premine: every BTCQ comes from a mined block.</p>
@@ -259,6 +282,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band mistband" id="download">
   <div class="wrap">
+    <span class="eyebrow">Wallets</span>
     <h2>Download</h2>
     <p style="margin-top:14px">BTCQ Core: the desktop wallet (<code>bitcoin-qt</code>), the node (<code>bitcoind</code>) and the command-line tools, in one download.</p>
     <div class="dl">
@@ -321,6 +345,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band" id="why">
   <div class="wrap">
+    <span class="eyebrow">Why BTCQ</span>
     <h2>A large quantum computer could forge today's Bitcoin signatures</h2>
     <div class="two">
       <div>
@@ -344,6 +369,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band mistband" id="how">
   <div class="wrap">
+    <span class="eyebrow">How</span>
     <h2>What changes, and what stays Bitcoin</h2>
     <div class="cols">
       <div>
@@ -352,7 +378,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
           <li>A new witness version for quantum-safe outputs</li>
           <li>ML-DSA-65 (NIST FIPS 204, security level 3), a lattice-based scheme</li>
           <li>SLH-DSA (NIST FIPS 205), hash-based, as a conservative option</li>
-          <li>ECDSA and Schnorr spending switched off before mainnet</li>
+          <li>ECDSA and Schnorr spending switched off</li>
         </ul>
       </div>
       <div>
@@ -374,12 +400,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         </ul>
       </div>
     </div>
-    <p class="note"><b>The trade-off:</b> post-quantum signatures are larger. An ML-DSA-65 signature is 3,309 bytes, where a Schnorr signature is 64, so a payment takes about 1,450 vbytes instead of about 150. Block weight and fees will be tuned for this before mainnet.</p>
+    <p class="note"><b>The trade-off:</b> post-quantum signatures are larger. An ML-DSA-65 signature is 3,309 bytes, where a Schnorr signature is 64, so a payment takes about 1,450 vbytes instead of about 150. The block weight limit is 16M, four times Bitcoin's, to make room for them.</p>
   </div>
 </section>
 
 <section class="band" id="params">
   <div class="wrap">
+    <span class="eyebrow">Parameters</span>
     <h2>Network parameters</h2>
     <div class="scroll">
       <table class="stack">
@@ -392,12 +419,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band mistband" id="genesis">
   <div class="wrap">
+    <span class="eyebrow">Genesis</span>
     <h2>The mainnet genesis block</h2>
     <p style="margin-top:16px">Like Bitcoin's genesis, BTCQ's carries a news headline: the title of The Block's report of 8 December 2026 on the weakness AI labs found in elliptic-curve cryptography. It is dated at the launch time, 20 December 2026 16:00:01 UTC, because the difficulty schedule starts from it. Nodes accepted no block before that moment; <a href="https://mainnet.btcquantumproof.com/block/1">block 1</a> followed 33 seconds later.</p>
     <div class="block">
       <div class="head"><b>Block 0 coinbase message</b></div>
       <div class="msg">08/Dec/2026 Anthropic, OpenAI discover 'serious' weakness in elliptic-curve cryptography</div>
     </div>
+    <aside class="gcard" aria-label="The BTCQ genesis block">
+      <div class="gh"><b>Block 0</b><span><i aria-hidden="true"></i>Mainnet genesis, 20 Dec 2026</span></div>
+      <dl id="gkv"></dl>
+      <div class="gf"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">View on the explorer</a><button class="copy2" id="copyhash" type="button">Copy hash</button></div>
+    </aside>
     <p style="margin-top:18px"><a href="https://mainnet.btcquantumproof.com/block/0000000082cc99e07b82609fa3a00774a40871904a15932bb9ab34ff66d68a2b">See block 0 on the mainnet explorer</a>. Anyone can rebuild it. The script also checks itself against Bitcoin's original genesis block:</p>
     <pre><code>python3 contrib/btcq/mine_genesis.py --selftest</code></pre>
   </div>
@@ -405,7 +438,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band" id="roadmap">
   <div class="wrap">
-    <h2>Roadmap</h2>
+    <span class="eyebrow">Roadmap</span>
+    <h2>From fork to mainnet</h2>
     <div class="road">
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Fork setup</h3><p>New genesis block, network identity, address formats and branding, on top of Bitcoin Core v32.1.</p></div>
       <div class="done"><div class="dot"></div><span class="tag">Done, December 2026</span><h3>Post-quantum signatures</h3><p>Done: ML-DSA-65 outputs in consensus, a rule that every output is post-quantum (mainnet and test networks), a wallet and desktop app that create and spend only post-quantum addresses, a 16M block weight limit for the larger signatures, and merged mining with Bitcoin, so Bitcoin pools can secure BTCQ at no extra hash cost. Valid signatures are cached, as in Bitcoin.</p></div>
@@ -417,6 +451,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <section class="band mistband" id="faq">
   <div class="wrap">
+    <span class="eyebrow">FAQ</span>
     <h2>Questions</h2>
     <div class="faq">
       <div><h3>Is BTCQ part of Bitcoin?</h3><p>No. It is an independent chain built from Bitcoin Core's open-source code under the MIT license. It is not affiliated with the Bitcoin Core project.</p></div>
@@ -436,8 +471,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <div class="ctas">
       <a class="btn solid" href="https://github.com/btcqproof/bitcoin/tree/btcq">Open the repository</a>
       <a class="btn" href="https://github.com/btcqproof/bitcoin/issues">Report an issue</a>
-      <a class="btn dcbtn" href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>Join the Discord</a>
-      <a class="btn xbtn" href="https://x.com/btcqproof" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @btcqproof on X</a>
+      <a class="btn" href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>Join the Discord</a>
+      <a class="btn" href="https://x.com/btcqproof" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @btcqproof on X</a>
     </div>
   </div>
 </section>
@@ -445,9 +480,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 
 <footer>
   <div class="wrap">
-    <span>BTCQ — Bitcoin Quantum Proof · btcquantumproof.com</span>
-    <span>MIT licensed. Built on Bitcoin Core, © The Bitcoin Core developers. Not affiliated with the Bitcoin Core project.</span>
-    <span>Experimental software, provided as is. Nothing on this site is financial advice. <a href="privacy.html">Privacy and contact</a> · <a href="https://x.com/btcqproof" target="_blank" rel="noopener">X: @btcqproof</a> · <a href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener">Discord</a> · <a href="https://bitcointalk.org/index.php?topic=5603540.0" target="_blank" rel="noopener">Bitcointalk</a> · <a href="https://github.com/btcqproof/bitcoin">GitHub</a></span>
+    <img src="brand/btcq-logo-dark.svg" alt="BTCQ" width="122" height="36">
+    <div class="fl">
+      <span>MIT licensed. Built on Bitcoin Core, © The Bitcoin Core developers. Not affiliated with the Bitcoin Core project.</span>
+      <span>Experimental software, provided as is. Nothing on this site is financial advice.</span>
+      <span><a href="privacy.html">Privacy and contact</a> · <a href="https://x.com/btcqproof" target="_blank" rel="noopener">X</a> · <a href="https://discord.com/invite/2sTNJX5bxQ" target="_blank" rel="noopener">Discord</a> · <a href="https://bitcointalk.org/index.php?topic=5603540.0" target="_blank" rel="noopener">Bitcointalk</a> · <a href="https://github.com/btcqproof/bitcoin">GitHub</a></span>
+    </div>
   </div>
 </footer>
 
@@ -491,57 +529,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     setTimeout(() => { btn.textContent = "Copy hash"; }, 1800);
   });
 
-  const s = document.getElementById("chain");
-  const draw = () => {
-    const W = s.clientWidth, H = s.clientHeight;
-    if (!W || !H) return;
-    const narrow = W < 560;
-    let out = "";
-    const gap = narrow ? 26 : 34;
-    for (let x = gap / 2; x < W; x += gap) {
-      for (let y = gap / 2; y < H; y += gap) {
-        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="currentColor" opacity=".28"/>`;
-      }
-    }
-    const base = H * 0.78;
-    const big = Math.min(H * 0.56, narrow ? W * 0.5 : W * 0.26);
-    const dep = big * 0.22;
-    const x0 = narrow ? W * 0.08 : W * 0.07;
-    const cube = (x, w, ghost, label, sub) => {
-      const y = base - w, d = w * 0.22;
-      const st = ghost ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6" opacity=".55"' : '';
-      let g = "";
-      if (ghost) {
-        g += `<path d="M${x} ${y}h${w}v${w}h${-w}z M${x} ${y}l${d} ${-d}h${w}l${-d} ${d} M${x + w} ${y}l${d} ${-d}v${w}l${-d} ${d}" ${st}/>`;
-      } else {
-        g += `<path d="M${x} ${y}l${d} ${-d}h${w}l${-d} ${d}z" fill="#ffffff" opacity=".95"/>`;
-        g += `<path d="M${x + w} ${y}l${d} ${-d}v${w}l${-d} ${d}z" fill="#04331f" opacity=".55"/>`;
-        g += `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="#0b0b10"/>`;
-      }
-      g += `<text x="${x + w * 0.1}" y="${y + w * 0.46}" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="${Math.round(w * 0.36)}" fill="${ghost ? "currentColor" : "#ffffff"}" opacity="${ghost ? .7 : 1}">${label}</text>`;
-      if (sub) sub.forEach((t, i) => {
-        g += `<text x="${x + w * 0.1}" y="${y + w * 0.66 + i * Math.max(15, w * 0.1)}" font-family="ui-monospace,Menlo,monospace" font-size="${Math.max(12, Math.round(w * 0.072))}" fill="${i ? "#7fe0b0" : "#ffffff"}">${t}</text>`;
-      });
-      return g;
-    };
-    out += `<ellipse cx="${x0 + big / 2 + dep / 2}" cy="${base + 6}" rx="${big * 0.62}" ry="${big * 0.06}" fill="#000" opacity=".22"/>`;
-    out += cube(x0, big, false, "0", ["0000000082cc9…", "20 Dec 2026"]);
-    let x = x0 + big + dep + (narrow ? 22 : 40);
-    let w = big * 0.62, n = 1;
-    while (x + w + w * 0.22 < W - 8 && n < 6) {
-      out += `<path d="M${x - (narrow ? 20 : 36)} ${base - w / 2}h${narrow ? 14 : 28}" stroke="currentColor" stroke-width="2.5" opacity=".7"/>`;
-      out += cube(x, w, false, String(n), null);
-      x += w + w * 0.22 + (narrow ? 22 : 40);
-      w *= 0.86; n++;
-    }
-    const lx = narrow ? x0 : x0 + big + dep + 40;
-    const ly = narrow ? H * 0.12 : H * 0.16;
-    out += `<text x="${lx}" y="${ly}" font-family="Inter,sans-serif" font-size="15" fill="currentColor">${narrow ? "ML-DSA rests on lattice problems" : "Lattice of points: ML-DSA's security rests on hard lattice problems"}</text>`;
-    out += `<circle class="pulse" cx="${x0 + big + dep / 2}" cy="${base - big - dep / 2}" r="6" fill="#7fe0b0"/>`;
-    s.innerHTML = out;
-  };
-  const chainObserver = new ResizeObserver(draw);
-  chainObserver.observe(s);
 }
 
 {
@@ -557,7 +544,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     set("mn-diff", fmtDiff(d.difficulty));
     set("mn-last", ago(d.time));
     set("mn-mined", mined(d.height).toLocaleString("en-US"));
-    set("hero-height", " · block " + d.height.toLocaleString("en-US"));
+    set("hero-block", "#" + d.height.toLocaleString("en-US")); set("hero-ago", ago(d.time));
   }).catch(() => {});
   load(); setInterval(load, 60000);
 }
