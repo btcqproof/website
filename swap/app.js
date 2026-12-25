@@ -285,16 +285,21 @@ async function act(s, o) {
   const rebroadcast = async (chain, label) => { try { await chains[chain].broadcast(st[label].raw); } catch (e) {} };
   // a claim still unconfirmed after 20 minutes is replaced with one paying 1.5 times the fee rate
   const BUMP_AFTER = 20 * 60;
-  const stuck = (lock, label) => st[label] && (!lock.spend || (lock.spend.txid === st[label].txid && !lock.spend.height)) && now() - (st[label].at || 0) > BUMP_AFTER;
-  const pendingMine = (lock, label) => !lock.spend || (st[label] && lock.spend.txid === st[label].txid && !lock.spend.height);
+  const stuck = (lock, label) => st[label] && (!lock.spend || ourPending(lock, label)) && now() - (st[label].at || 0) > BUMP_AFTER;
+  // our own spend of this contract seen on chain but not yet in a block (any version of it: the first one or a fee bump)
+  const ourPending = (lock, label) => !!st[label] && !!lock.spend && !lock.spend.height && lock.spendKind === label;
+  const pendingMine = (lock, label) => !lock.spend || ourPending(lock, label);
   if (s.role === 'maker') {
     const mine = o.maker, theirs = o.taker;
     // claim the taker's coins with the secret, while there is time left
     if (theirs && theirs.enough && theirs.confs >= need[tc] && pendingMine(theirs, 'claim') && mine && mine.confs >= need[mc]) {
       const to = await scriptFor(tc, s.recv);
       const claim = minF => send(tc, 'claim', f => S.spendContract(C.taker, theirs, Q.unhex(s.my.sk[tc]), to, f, 'claim', Q.unhex(s.secret)), minF);
-      if (st.claim && stuck(theirs, 'claim')) { log(s, 'Claim not confirmed yet: sending it again with a higher fee'); await claim(Math.ceil((st.claim.feerate || 1) * 1.5)); }
-      else if (st.claim) await rebroadcast(tc, 'claim');
+      // the claim reveals the secret: send it (again) only before the cutoff, unless it is already on chain and
+      // the secret is public anyway (then a fee bump only helps it confirm before the other side can refund)
+      const mayReveal = now() < s.Tt - rs(s).makerClaimCutoff || !!theirs.spend;
+      if (st.claim && stuck(theirs, 'claim')) { if (mayReveal) { log(s, 'Claim not confirmed yet: sending it again with a higher fee'); await claim(Math.ceil((st.claim.feerate || 1) * 1.5)); } }
+      else if (st.claim) { if (mayReveal) await rebroadcast(tc, 'claim'); }
       else if (now() < s.Tt - rs(s).makerClaimCutoff) await claim(0);
     }
     // refund our own coins after our lock time
@@ -325,6 +330,7 @@ async function act(s, o) {
   }
 }
 
+const DONE_CONFS = 2;
 // phase of a swap from its observations: drives the status chip, the next step and the timeline
 function phaseOf(s, o) {
   const mc = s.makerGives, tc = S.other(mc);
@@ -343,10 +349,13 @@ function phaseOf(s, o) {
     else return now() - s.t0 > rs(s).acceptMaxAge ? 'expired' : 'await-ack';
   }
   const m = o.maker, t = o.taker, needM = rs(s).confs[mc], needT = rs(s).confs[tc];
-  if (s.role === 'maker' && t && t.spendKind === 'claim') return 'complete';
-  if (s.role === 'taker' && m && m.spendKind === 'claim') return 'complete';
+  // our claim or refund is final only once it is in a block (and one more on top): until then the other side
+  // could still replace it, so the page keeps watching it and bumps its fee
+  const settled = (lock, chain) => lock.spend && lock.spend.height > 0 && (o.tip[chain] || 0) - lock.spend.height + 1 >= DONE_CONFS;
+  if (s.role === 'maker' && t && t.spendKind === 'claim' && settled(t, tc)) return 'complete';
+  if (s.role === 'taker' && m && m.spendKind === 'claim' && settled(m, mc)) return 'complete';
   const mine = s.role === 'maker' ? m : t;
-  if (mine && mine.spendKind === 'refund') return 'refunded';
+  if (mine && mine.spendKind === 'refund') return settled(mine, s.role === 'maker' ? mc : tc) ? 'refunded' : 'refund-wait';
   if (!m) return now() > leadBy(s) ? 'expired' : 'await-maker-lock';
   // a first lock below the agreed amount stops the swap, unless the side that locks second accepted it,
   // or locked anyway (then the swap goes on for both pages)
@@ -489,7 +498,7 @@ function nextStep(s, phase, o) {
     case 'await-maker-claim':
       if (me === 'maker') {
         if (s.st.lastError) return card('Step 4 · claim', 'Could not claim yet', h('div', { class: 'alert bad' }, s.st.lastError), waiting('Retrying…'));
-        if (now() >= s.Tt - rs(s).makerClaimCutoff && !s.st.claim) return card('Step 4 · stopped', 'Too late to claim safely',
+        if (now() >= s.Tt - rs(s).makerClaimCutoff && !(lockOf('taker') && lockOf('taker').spend)) return card('Step 4 · stopped', 'Too late to claim safely',
           h('p', { class: 'muted' }, `Claiming now could let the other side refund and claim too. Your ${UNIT[mc]} will be refunded after ${when(s.Tm)}.`));
         return card('Step 4 · claiming', `Receiving ${fmt(s.amounts[tc], tc)}`, s.st.claim ? h('p', {}, 'Claim sent: ', txLink(tc, s.st.claim.txid)) : null, waiting('Claiming automatically. Keep this page open.'));
       }
@@ -499,10 +508,11 @@ function nextStep(s, phase, o) {
     case 'await-taker-claim':
       if (me === 'taker') return card('Step 5 · claiming', `Receiving ${fmt(s.amounts[mc], mc)}`,
         s.st.lastError ? h('div', { class: 'alert bad' }, s.st.lastError) : null,
-        s.st.claim ? h('p', {}, 'Claim sent: ', txLink(mc, s.st.claim.txid)) : null, waiting(`Claiming automatically. Claim before ${when(s.Tm)}; keep this page open.`));
-      return card('Step 5 · almost done', 'You received your coins',
-        h('p', { class: 'muted' }, `Your claim is on chain${s.st.claim ? '' : ''}. The other side now claims your ${UNIT[mc]} with the secret.`),
-        s.st.claim ? h('p', {}, txLink(tc, s.st.claim.txid, 'View your claim')) : null);
+        s.st.claim ? h('p', {}, 'Claim sent: ', txLink(mc, (lockOf('maker') && lockOf('maker').spend || s.st.claim).txid)) : null,
+        waiting(s.st.claim ? `Waiting for ${DONE_CONFS} confirmations; a claim still unconfirmed after 20 minutes is sent again with a higher fee. Keep this page open until ${when(s.Tm)} at the latest.` : `Claiming automatically. Claim before ${when(s.Tm)}; keep this page open.`));
+      return card('Step 5 · almost done', 'Your claim is confirming',
+        h('p', { class: 'muted' }, `Your claim was sent. Keep this page open until it has ${DONE_CONFS} confirmations: if it stays unconfirmed, this page sends it again with a higher fee. The other side now claims your ${UNIT[mc]} with the secret.`),
+        lockOf('taker') && lockOf('taker').spend ? h('p', {}, txLink(tc, lockOf('taker').spend.txid, 'View your claim')) : null);
     case 'complete': {
       const c = s.st.claim;
       return card('Done', 'Swap complete',
@@ -594,14 +604,18 @@ async function pollOne(s) {
     await act(s, o);
     s.phase = phaseOf(s, o);
     if (JSON.stringify(s.st) !== before) { o = await observe(s); obsCache.set(s.id, o); s.phase = phaseOf(s, o); }
+    if (s.phase === 'complete' || s.phase === 'refunded') s.settledV = 2;
     s.updated = now(); save();
     if (s.phase !== was) { notifyHere(s); await notifyPeer(s); save(); }
   } catch (e) { console.warn('poll', s.id, e); }
   finally { busy.delete(s.id); if (current === s.id && !$('v-swap').hidden) renderSwap(); if (!$('v-home').hidden) renderHome(); }
 }
 const FINAL = new Set(['complete', 'refunded', 'expired']);
+// swaps marked complete or refunded by an older version of this page (which did not wait for confirmations) are
+// checked once more, and stay watched until their last transaction is confirmed
+const isFinal = s => FINAL.has(s.phase) && (s.phase === 'expired' || s.settledV === 2);
 async function pollAll() {
-  for (const s of swaps) if (s.taker && !FINAL.has(s.phase)) await pollOne(s);
+  for (const s of swaps) if (s.taker && !isFinal(s)) await pollOne(s);
   if (current && !$('v-swap').hidden) renderSwap();
 }
 
