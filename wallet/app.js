@@ -262,7 +262,7 @@ function readSend(max) {
   if (!(feerate >= 1 && feerate <= 1000)) throw new Error('Fee rate must be between 1 and 1000 sat/vB.');
   if (max) return { to, script, feerate };
   const value = B.parseAmount($('i-amt').value);
-  if (value < 1000n) throw new Error('The amount is too small.');
+  if (value < 4203n) throw new Error('The amount is too small (minimum 0.00004203 BTCQ).');
   return { to, script, value, feerate };
 }
 $('b-max').onclick = () => {

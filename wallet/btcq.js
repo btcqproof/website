@@ -16,7 +16,8 @@ const SIGHASH_TAG = 'BTCQ/MLDSASighash', KEY_DERIVE_TAG = 'BTCQ/MLDSAKeyDerive';
 const PURPOSE = 7333, HARD = 0x80000000;
 const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n; // secp256k1 order
 export const GAP_LIMIT = 20;
-const DUST = 1000n; // never create change below this (sat)
+// Never create change below the BTCQ Core dust limit for P2MLDSA outputs: (43 + 41 + 5268/4) vB * 3 sat/vB.
+const DUST = 4203n;
 
 const subtle = globalThis.crypto.subtle;
 const te = new TextEncoder();
