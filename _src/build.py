@@ -271,6 +271,7 @@ def mining():
       {card("BTCQ pool", "The project's pool, with port 3333 for ASICs and port 4334 for rented hashrate.", [("pool.btcquantumproof.com", "https://pool.btcquantumproof.com/")], "off")}
       {card("D1pool", "A community pool with BTCQ mining.", [("btcq.d1pool.com", "https://btcq.d1pool.com/")], "com")}
       {card("Kobold Pool", "A community pool with BTCQ mining.", [("koboldpool.com/btcq", "https://koboldpool.com/btcq/")], "com")}
+      {card("SPP – SwitchPoolProfit", "A community pool with PPLNS (port 3351) and solo (port 3352), servers in Europe and North America.", [("switchpoolprofit.com", "https://switchpoolprofit.com/?btcq")], "com")}
     </div>
     <p class="disclaim">Community pools are run independently. Check their fees and terms before you mine there. Run a pool? Tell us on <a href="{DC_URL}" target="_blank" rel="noopener">Discord</a> to be listed.</p>
   </div>
@@ -319,6 +320,7 @@ def ecosystem():
             card('BTCQ pool', 'The project\'s pool, with ports for ASICs and for rented hashrate.', [('Open', 'https://pool.btcquantumproof.com/')], 'off'),
             card('D1pool', 'A community pool with BTCQ mining.', [('Open', 'https://btcq.d1pool.com/')], 'com'),
             card('Kobold Pool', 'A community pool with BTCQ mining.', [('Open', 'https://koboldpool.com/btcq/')], 'com'),
+            card('SPP – SwitchPoolProfit', 'A community pool with PPLNS and solo, servers in Europe and North America.', [('Open', 'https://switchpoolprofit.com/?btcq')], 'com'),
         ]),
         ('Trading', 'Ways to exchange BTCQ.', [
             card('BTCQ Swap', 'BTC ⇄ BTCQ atomic swaps between two people: on-chain contracts, no custodian, in your browser.', [('Open', '/swap/'), ('Source', 'https://github.com/btcqproof/website/tree/main/swap')], 'off'),
